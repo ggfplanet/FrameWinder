@@ -3,10 +3,10 @@ set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CONFIG_FILE="$PROJECT_DIR/.deploy.local"
-XCODEPROJ="$PROJECT_DIR/ios/FujiTransfer.xcodeproj"
-SCHEME="FujiTransfer"
-DERIVED_DATA="/tmp/fuji-ios-refresh-dd"
-APP_PATH="$DERIVED_DATA/Build/Products/Release-iphoneos/FujiTransfer.app"
+XCODEPROJ="$PROJECT_DIR/ios/FrameWinder.xcodeproj"
+SCHEME="FrameWinder"
+DERIVED_DATA="/tmp/framewinder-ios-refresh-dd"
+APP_PATH="$DERIVED_DATA/Build/Products/Release-iphoneos/FrameWinder.app"
 
 if [[ ! -f "$CONFIG_FILE" ]]; then
   echo "FEHLER: Lokale Konfiguration '.deploy.local' fehlt."
@@ -24,10 +24,10 @@ if [[ -z "${DEVELOPMENT_TEAM:-}" || -z "${BUNDLE_ID:-}" || -z "${DEVICE_ID:-}" ]
 fi
 
 echo "=================================================="
-echo " FujiTransfer – Neu signieren & aufs iPhone laden"
+echo " FrameWinder – Neu signieren & aufs iPhone laden"
 echo "=================================================="
 echo ""
-echo "[1/3] Baue & signiere FujiTransfer (Release)..."
+echo "[1/3] Baue & signiere FrameWinder (Release)..."
 xcodebuild \
   -project "$XCODEPROJ" \
   -scheme "$SCHEME" \
@@ -46,11 +46,11 @@ if [[ ! -d "$APP_PATH" ]]; then
 fi
 
 echo ""
-echo "[2/3] Installiere FujiTransfer auf iPhone..."
+echo "[2/3] Installiere FrameWinder auf iPhone..."
 xcrun devicectl device install app --device "$DEVICE_ID" "$APP_PATH"
 
 echo ""
-echo "[3/3] Starte FujiTransfer auf dem iPhone..."
+echo "[3/3] Starte FrameWinder auf dem iPhone..."
 if ! xcrun devicectl device process launch --device "$DEVICE_ID" "$BUNDLE_ID"; then
   echo ""
   echo "Hinweis: App ist installiert! Falls sie neu installiert wurde, einmalig am iPhone unter"
@@ -59,4 +59,4 @@ if ! xcrun devicectl device process launch --device "$DEVICE_ID" "$BUNDLE_ID"; t
 fi
 
 echo ""
-echo "Fertig! FujiTransfer ist wieder fuer 7 Tage signiert und gestartet."
+echo "Fertig! FrameWinder ist wieder fuer 7 Tage signiert und gestartet."

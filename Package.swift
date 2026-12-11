@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "FujiTransfer",
+    name: "FrameWinder",
     platforms: [
         .macOS(.v14),
         .iOS(.v17)
     ],
     products: [
-        .library(name: "FujiCore", targets: ["FujiCore"]),
-        .executable(name: "fuji-probe", targets: ["fuji-probe"])
+        .library(name: "FrameWinderCore", targets: ["FrameWinderCore"]),
+        .executable(name: "framewinder-cli", targets: ["framewinder-cli"])
     ],
     targets: [
         // MIT-licensed PTP/IP core library (without libusb dependency, portable to macOS & iOS)
@@ -58,34 +58,34 @@ let package = Package(
         ),
         // Clean C bridge exposing an ergonomic, Swift-safe API over libfuji + libpict
         .target(
-            name: "CFujiBridge",
+            name: "CFrameWinderBridge",
             dependencies: ["CLibFuji", "CLibPict"],
-            path: "Sources/CFujiBridge",
+            path: "Sources/CFrameWinderBridge",
             publicHeadersPath: "include",
             cSettings: [
                 .headerSearchPath("../../vendor/libfuji/lib"),
                 .headerSearchPath("../../vendor/libfuji/libpict/src")
             ]
         ),
-        // Reusable Swift core (Wi-Fi PTP/IP + CoreBluetooth BLE) for macOS CLI and future iOS app
+        // Reusable Swift core (Wi-Fi PTP/IP + CoreBluetooth BLE) for macOS CLI and iOS app
         .target(
-            name: "FujiCore",
-            dependencies: ["CFujiBridge"],
-            path: "Sources/FujiCore",
+            name: "FrameWinderCore",
+            dependencies: ["CFrameWinderBridge"],
+            path: "Sources/FrameWinderCore",
             linkerSettings: [
                 .linkedFramework("CoreBluetooth")
             ]
         ),
-        // macOS CLI probe tool for Phase 1 feasibility testing against a real Fujifilm X-T4
+        // macOS CLI probe tool for diagnostics and testing against compatible Fujifilm cameras
         .executableTarget(
-            name: "fuji-probe",
-            dependencies: ["FujiCore"],
-            path: "Sources/fuji-probe"
+            name: "framewinder-cli",
+            dependencies: ["FrameWinderCore"],
+            path: "Sources/framewinder-cli"
         ),
         .testTarget(
-            name: "FujiCoreTests",
-            dependencies: ["FujiCore", "CFujiBridge"],
-            path: "Tests/FujiCoreTests"
+            name: "FrameWinderCoreTests",
+            dependencies: ["FrameWinderCore", "CFrameWinderBridge"],
+            path: "Tests/FrameWinderCoreTests"
         )
     ]
 )

@@ -1,6 +1,6 @@
 # Third-Party Licenses
 
-FujiTransfer uses the following open-source protocol libraries vendored under `vendor/`:
+FrameWinder uses a trimmed subset of the following open-source protocol libraries vendored under `vendor/` (unused upstream examples, tests, docs, build scripts, and unrelated backends were removed while keeping original license files intact):
 
 ## 1. libfuji
 - **Repository:** https://github.com/petabyt/libfuji

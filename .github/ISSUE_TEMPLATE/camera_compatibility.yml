@@ -1,12 +1,12 @@
 name: "📷 Kamera-Kompatibilität melden (Camera Compatibility)"
-description: "Teile mit, wie FujiTransfer mit deinem Fujifilm-Kameramodell funktioniert."
+description: "Teile mit, wie FrameWinder mit deinem Fujifilm-Kameramodell funktioniert."
 title: "[Kamera-Test]: FUJIFILM "
 labels: ["camera-compatibility"]
 body:
   - type: markdown
     attributes:
       value: |
-        Vielen Dank, dass du FujiTransfer mit deiner Kamera getestet hast! Dein Bericht hilft anderen Fotografen zu sehen, welche Modelle unterstützt werden.
+        Vielen Dank, dass du FrameWinder mit deiner Kamera getestet hast! Dein Bericht hilft anderen Fotografen zu sehen, welche Modelle unterstützt werden.
 
   - type: input
     id: camera_model

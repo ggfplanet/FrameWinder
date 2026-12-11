@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    name: Build & Test FujiCore
+    name: Build & Test FrameWinderCore
     runs-on: macos-14
     steps:
       - name: Checkout Repository

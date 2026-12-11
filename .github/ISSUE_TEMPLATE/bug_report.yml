@@ -1,5 +1,5 @@
 name: "🐛 Fehler melden (Bug Report)"
-description: "Melde einen Fehler oder ein Verbindungsproblem mit FujiTransfer."
+description: "Melde einen Fehler oder ein Verbindungsproblem mit FrameWinder."
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -29,7 +29,7 @@ body:
         - "Tab: BLE-Steuerung (Bluetooth LE)"
         - "Verbindungsübergabe (BLE ↔ WLAN)"
         - "Firmware-Prüfung"
-        - "macOS CLI (fuji-probe) / FujiCore"
+        - "macOS CLI (framewinder-cli) / FrameWinderCore"
     validations:
       required: true
 

@@ -6,7 +6,7 @@
 DEVELOPMENT_TEAM="YOUR_TEAM_ID"
 
 # Deine eindeutige iOS Bundle ID
-BUNDLE_ID="com.example.fujitransfer.app"
+BUNDLE_ID="com.example.framewinder.app"
 
 # UDID deines iPhones (ermitteln per: xcrun devicectl list devices)
 DEVICE_ID="YOUR_IPHONE_UDID"
