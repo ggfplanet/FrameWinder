@@ -23,6 +23,7 @@
 		6BA2D5222EC8157B812733C5 /* WiFiLiveViewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3109875481D9C1A67F1F8D7D /* WiFiLiveViewStore.swift */; };
 		6DA1D12D2B1150BC01F12379 /* FrameWinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 399A46CC2D657C78777F2B10 /* FrameWinderApp.swift */; };
 		7545DB5F6CD6E6D2293E39A0 /* ConnectionModeBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E01D2BC7CE96961E163989E0 /* ConnectionModeBadge.swift */; };
+		91952D6CCA42ED7D0C748559 /* LiveViewMonitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8988131EB71FC55489198570 /* LiveViewMonitorView.swift */; };
 		9FD3E2D9BF2C329CE363034D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7E6A4317BDEDC57F50AF947C /* Assets.xcassets */; };
 		C97191525B85290DFDF16534 /* TransferOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75A09ED8B987501B41344B99 /* TransferOverlayView.swift */; };
 		D1CC66B5EC7B4CC0185DA767 /* WiFiLiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5622E901D81B0FD6665B0526 /* WiFiLiveView.swift */; };
@@ -30,11 +31,11 @@
 
 /* Begin PBXFileReference section */
 		12DC659582298CFCB93ADC1A /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
+		1A64720FBB5A089E055DBBDC /* FrameWinder */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FrameWinder; path = ..; sourceTree = SOURCE_ROOT; };
 		2017E42822A2E5F8D1B930D1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		242C1820EF6566560A0909D3 /* ConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectView.swift; sourceTree = "<group>"; };
 		2F5C6A8C61AC3C7740C3DA1E /* PhotoPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPreviewView.swift; sourceTree = "<group>"; };
 		3109875481D9C1A67F1F8D7D /* WiFiLiveViewStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiLiveViewStore.swift; sourceTree = "<group>"; };
-		389A9B1641746DF031484E60 /* FrameWinder */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FrameWinder; path = ..; sourceTree = SOURCE_ROOT; };
 		399A46CC2D657C78777F2B10 /* FrameWinderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameWinderApp.swift; sourceTree = "<group>"; };
 		49BB7BF55D5AD1D45B135376 /* CameraSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSessionStore.swift; sourceTree = "<group>"; };
 		4D244C1676BC95DA800BAF21 /* CameraSessionStore+Filters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraSessionStore+Filters.swift"; sourceTree = "<group>"; };
@@ -43,6 +44,7 @@
 		75A09ED8B987501B41344B99 /* TransferOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferOverlayView.swift; sourceTree = "<group>"; };
 		76FD0C66270D853FC1834217 /* BLERemoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLERemoteView.swift; sourceTree = "<group>"; };
 		7E6A4317BDEDC57F50AF947C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8988131EB71FC55489198570 /* LiveViewMonitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveViewMonitorView.swift; sourceTree = "<group>"; };
 		AF6535AFC57C0A3A16CAA53A /* PhotoGridCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoGridCell.swift; sourceTree = "<group>"; };
 		BC74A46C4136E03F3E5193E1 /* GalleryFilterBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryFilterBar.swift; sourceTree = "<group>"; };
 		C85E58D8348D4DC07BB1F8D3 /* FrameWinder.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FrameWinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -81,6 +83,7 @@
 				F156E4925A6F7DE5F6097208 /* ContentView.swift */,
 				BC74A46C4136E03F3E5193E1 /* GalleryFilterBar.swift */,
 				D822A976F576CFE605B3B3CD /* GalleryView.swift */,
+				8988131EB71FC55489198570 /* LiveViewMonitorView.swift */,
 				AF6535AFC57C0A3A16CAA53A /* PhotoGridCell.swift */,
 				2F5C6A8C61AC3C7740C3DA1E /* PhotoPreviewView.swift */,
 				75A09ED8B987501B41344B99 /* TransferOverlayView.swift */,
@@ -92,7 +95,7 @@
 		7D2F86E1714F647DB30D892A /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				389A9B1641746DF031484E60 /* FrameWinder */,
+				1A64720FBB5A089E055DBBDC /* FrameWinder */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -224,6 +227,7 @@
 				6DA1D12D2B1150BC01F12379 /* FrameWinderApp.swift in Sources */,
 				2D2AC8785DCB38833F386A6A /* GalleryFilterBar.swift in Sources */,
 				16680F9A3667B55A14CDF419 /* GalleryView.swift in Sources */,
+				91952D6CCA42ED7D0C748559 /* LiveViewMonitorView.swift in Sources */,
 				1BB7744BBA1A4B41B9FDD157 /* LocationService.swift in Sources */,
 				39D7EE007ED0DEBFBFA5A033 /* PhotoGridCell.swift in Sources */,
 				511A3916418D487C4F30B951 /* PhotoLibrarySaver.swift in Sources */,

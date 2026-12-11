@@ -11,20 +11,43 @@ struct WiFiLiveView: View {
     let remote: BLERemoteStore
     let isTabActive: Bool
     @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize: CGFloat = 46
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @State private var isManualFullscreen: Bool = false
+    @State private var landscapeMonitorDismissed: Bool = false
+
+    private var isAutoLandscapeMonitor: Bool {
+        store.isConnected && verticalSizeClass == .compact && !landscapeMonitorDismissed && !isManualFullscreen
+    }
 
     var body: some View {
         NavigationStack {
             Group {
                 if store.isConnected {
-                    connectedLiveViewBody
+                    if isAutoLandscapeMonitor {
+                        LiveViewMonitorView(
+                            store: store,
+                            liveView: liveView,
+                            isManualFullscreen: false,
+                            onDismiss: {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    landscapeMonitorDismissed = true
+                                }
+                            }
+                        )
+                    } else {
+                        connectedLiveViewBody
+                    }
                 } else {
                     disconnectedPromptView
                 }
             }
             .navigationTitle("Live-View")
             .navigationBarTitleDisplayMode(store.isConnected ? .inline : .large)
+            .toolbar(isAutoLandscapeMonitor ? .hidden : .visible, for: .navigationBar)
+            .toolbar(isAutoLandscapeMonitor ? .hidden : .visible, for: .tabBar)
+            .statusBarHidden(isAutoLandscapeMonitor)
             .toolbar {
-                if store.isConnected {
+                if store.isConnected && !isAutoLandscapeMonitor {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Trennen", role: .destructive) {
                             Task {
@@ -55,6 +78,35 @@ struct WiFiLiveView: View {
                     await liveView.startLiveView(using: store)
                 }
             }
+            .fullScreenCover(isPresented: $isManualFullscreen) {
+                LiveViewMonitorView(
+                    store: store,
+                    liveView: liveView,
+                    isManualFullscreen: true,
+                    onDismiss: { isManualFullscreen = false }
+                )
+            }
+            .onChange(of: verticalSizeClass) { _, newClass in
+                if newClass != .compact {
+                    landscapeMonitorDismissed = false
+                }
+            }
+            .onChange(of: store.isConnected) { _, connected in
+                if !connected {
+                    isManualFullscreen = false
+                    landscapeMonitorDismissed = false
+                }
+            }
+        }
+    }
+
+    private func openMonitor() {
+        if verticalSizeClass == .compact && landscapeMonitorDismissed {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                landscapeMonitorDismissed = false
+            }
+        } else {
+            isManualFullscreen = true
         }
     }
 
@@ -207,8 +259,8 @@ struct WiFiLiveView: View {
                     errorBanner(err)
                 }
 
-                exposureControlsCard
-                lookControlsCard
+                LiveViewExposureCard(store: store, liveView: liveView)
+                LiveViewLookCard(store: store, liveView: liveView)
             }
             .padding()
         }
@@ -225,6 +277,9 @@ struct WiFiLiveView: View {
                     .resizable()
                     .scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .onTapGesture {
+                        openMonitor()
+                    }
             } else {
                 VStack(spacing: 10) {
                     if liveView.isStarting || liveView.isStreaming {
@@ -246,7 +301,7 @@ struct WiFiLiveView: View {
                 .padding(24)
             }
 
-            // Overlay oben links/rechts: REC-Indikator & FPS
+            // Overlay oben links/rechts & Vollbild-Button unten rechts
             VStack {
                 HStack {
                     if liveView.isRecordingMovie {
@@ -272,10 +327,23 @@ struct WiFiLiveView: View {
                     }
                 }
                 Spacer()
+                HStack {
+                    Spacer()
+                    Button(action: openMonitor) {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                            .background(.black.opacity(0.6), in: Circle())
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Vollbild-Monitor öffnen")
+                }
             }
-            .padding(10)
+            .padding(6)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: verticalSizeClass == .compact ? 220 : nil)
         .aspectRatio(3.0 / 2.0, contentMode: .fit)
     }
 
@@ -354,143 +422,6 @@ struct WiFiLiveView: View {
                 .disabled(!liveView.isStreaming || liveView.isCapturing)
             }
         }
-    }
-
-    private var exposureControlsCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("Belichtung steuern", systemImage: "dial.medium")
-                .font(.headline)
-
-            stepControlRow(
-                label: "Blende",
-                value: liveView.status?.formattedFNumber ?? "–",
-                kind: .fNumber
-            )
-            Divider()
-            stepControlRow(
-                label: "Verschlusszeit",
-                value: liveView.status?.formattedShutterSpeed ?? "–",
-                kind: .shutterSpeed
-            )
-            Divider()
-            stepControlRow(
-                label: "Belichtung (EV)",
-                value: liveView.status?.formattedExposureBias ?? "–",
-                kind: .exposureBias
-            )
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(
-            Color(uiColor: .secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-        )
-    }
-
-    private func stepControlRow(label: String, value: String, kind: CameraStepControlKind) -> some View {
-        HStack(spacing: 8) {
-            Text(label)
-                .font(.subheadline)
-            Spacer()
-            Button {
-                Task { await liveView.step(kind, up: false, using: store) }
-            } label: {
-                Image(systemName: "minus")
-                    .frame(minWidth: 36, minHeight: 28)
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel("\(label) verringern")
-            .disabled(!liveView.isStreaming || liveView.isUpdatingSetting)
-
-            Text(value)
-                .font(.subheadline.bold().monospacedDigit())
-                .frame(minWidth: 68, alignment: .center)
-
-            Button {
-                Task { await liveView.step(kind, up: true, using: store) }
-            } label: {
-                Image(systemName: "plus")
-                    .frame(minWidth: 36, minHeight: 28)
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel("\(label) erhöhen")
-            .disabled(!liveView.isStreaming || liveView.isUpdatingSetting)
-        }
-    }
-
-    private var lookControlsCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("ISO & Filmsimulation", systemImage: "film.stack")
-                .font(.headline)
-
-            HStack {
-                Text("ISO")
-                    .font(.subheadline)
-                Spacer()
-                if liveView.isoOptions.isEmpty {
-                    Text(liveView.status?.formattedISO ?? "–")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                } else {
-                    Menu {
-                        ForEach(liveView.isoOptions) { opt in
-                            Button(opt.label) {
-                                Task { await liveView.selectISO(opt.rawValue, using: store) }
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(liveView.status?.formattedISO ?? "Wählen")
-                                .fontWeight(.medium)
-                            Image(systemName: "chevron.up.chevron.down")
-                                .font(.caption2)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    }
-                    .disabled(!liveView.isStreaming || liveView.isUpdatingSetting)
-                }
-            }
-
-            Divider()
-
-            HStack {
-                Text("Filmsimulation")
-                    .font(.subheadline)
-                Spacer()
-                if liveView.filmSimOptions.isEmpty {
-                    Text(liveView.status?.formattedFilmSimulation ?? "–")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                } else {
-                    Menu {
-                        ForEach(liveView.filmSimOptions) { opt in
-                            Button(opt.label) {
-                                Task { await liveView.selectFilmSimulation(opt.rawValue, using: store) }
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(liveView.status?.formattedFilmSimulation ?? "Wählen")
-                                .fontWeight(.medium)
-                            Image(systemName: "chevron.up.chevron.down")
-                                .font(.caption2)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    }
-                    .disabled(!liveView.isStreaming || liveView.isUpdatingSetting)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(
-            Color(uiColor: .secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-        )
     }
 
     private func errorBanner(_ text: String) -> some View {

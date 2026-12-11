@@ -251,3 +251,7 @@ The wireless camera protocol (PTP/IP over TCP ports `55740–55742` and the Blue
 `CFrameWinderBridge`, the native `CoreBluetooth` stack (`CameraBLEManager`, `CameraBLESession`), the Swift API (`FrameWinderCore`), the Live-View pipeline, the firmware update checker, and the `FrameWinder` SwiftUI iOS app were written specifically for this project.
 
 Released under the [MIT License](LICENSE). See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for full third-party license details.
+
+---
+
+Developed with AI assistance using Antigravity · Provided without warranty.
