@@ -58,7 +58,7 @@ Because Fujifilm bodies only permit one active wireless session at a time (eithe
 - **Language & UI:** Swift 5.9+, SwiftUI, `@Observable` (iOS 17+ / macOS 14+)
 - **Apple Frameworks:** `CoreBluetooth`, `CoreLocation`, `Photos` (PhotoKit), `Foundation` (`URLSession`)
 - **Networking & C Bridge:** BSD sockets (`IP_BOUND_IF` interface binding for reliable camera hotspot routing), custom C bridge (`CFrameWinderBridge`) wrapping a trimmed subset of `libfuji` and `libpict`
-- **Tooling & CI:** Swift Package Manager, XcodeGen (`ios/project.yml`), GitHub Actions (`macos-14`)
+- **Tooling & CI:** Swift Package Manager, XcodeGen (`ios/project.yml`), GitHub Actions (`macos-latest`)
 
 ---
 
