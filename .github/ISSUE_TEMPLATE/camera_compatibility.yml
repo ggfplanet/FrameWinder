@@ -1,57 +1,57 @@
-name: "📷 Kamera-Kompatibilität melden (Camera Compatibility)"
-description: "Teile mit, wie FrameWinder mit deinem Fujifilm-Kameramodell funktioniert."
-title: "[Kamera-Test]: FUJIFILM "
+name: "📷 Camera Compatibility"
+description: "Share how FrameWinder works with your Fujifilm camera model."
+title: "[Camera Compatibility]: FUJIFILM "
 labels: ["camera-compatibility"]
 body:
   - type: markdown
     attributes:
       value: |
-        Vielen Dank, dass du FrameWinder mit deiner Kamera getestet hast! Dein Bericht hilft anderen Fotografen zu sehen, welche Modelle unterstützt werden.
+        Thank you for testing FrameWinder with your camera! Your report helps other photographers see which models are supported.
 
   - type: input
     id: camera_model
     attributes:
-      label: "Kameramodell"
-      description: "Welches Fujifilm-Modell hast du getestet?"
-      placeholder: "z. B. Fujifilm X-T5, X-H2, X100VI, X-S20, X-T3"
+      label: "Camera Model"
+      description: "Which Fujifilm model did you test?"
+      placeholder: "e.g. Fujifilm X-T5, X-H2, X100VI, X-S20, X-T3"
     validations:
       required: true
 
   - type: input
     id: camera_firmware
     attributes:
-      label: "Kamera-Firmware & Objektiv"
-      description: "Welche Firmware-Version läuft auf der Kamera (und ggf. welches Objektiv war montiert)?"
-      placeholder: "z. B. FW 02.12 · XF 23mm F1.4 R LM WR"
+      label: "Camera Firmware & Lens"
+      description: "Which firmware version is running on the camera (and which lens was mounted, if any)?"
+      placeholder: "e.g. FW 02.12 · XF 23mm F1.4 R LM WR"
     validations:
       required: true
 
   - type: input
     id: ios_device
     attributes:
-      label: "iPhone & iOS-Version"
-      placeholder: "z. B. iPhone 16 Pro · iOS 18.1"
+      label: "iPhone & iOS Version"
+      placeholder: "e.g. iPhone 16 Pro · iOS 18.1"
     validations:
       required: true
 
   - type: checkboxes
     id: working_features
     attributes:
-      label: "Getestete & funktionierende Funktionen"
-      description: "Bitte hake alles an, was erfolgreich funktioniert hat:"
+      label: "Tested & Working Features"
+      description: "Please check everything that worked successfully:"
       options:
-        - label: "BLE-Kopplung (Pairing-Token speichern)"
-        - label: "BLE-Steuerung: Kamera- & Objektiv-Info + Firmware-Check"
-        - label: "BLE-Steuerung: Fernauslöser (Einzelbild / AF / Bulb / Intervall)"
-        - label: "BLE-Steuerung: GPS-Geotagging & Uhrzeit-Sync"
-        - label: "BLE → WLAN: Kamera-WLAN per Bluetooth wecken"
-        - label: "Fotos (WLAN): Galerie laden, SD-Slot-Wechsel & Filter"
-        - label: "Fotos (WLAN): Original-JPEG-Download in Apple Fotos"
-        - label: "Live-View (WLAN): Sucher-Stream, Auslöser & Belichtungssteuerung"
+        - label: "BLE pairing (saving pairing token)"
+        - label: "Bluetooth: Camera & lens info + firmware update check"
+        - label: "Bluetooth: Remote shutter (single shot / AF / Bulb / intervalometer)"
+        - label: "Bluetooth: GPS geotagging & clock sync"
+        - label: "Bluetooth → Wi-Fi: Wake camera Wi-Fi over Bluetooth"
+        - label: "Photos (Wi-Fi): Gallery loading, SD slot switching & filters"
+        - label: "Photos (Wi-Fi): Original JPEG download to Apple Photos"
+        - label: "Live-View (Wi-Fi): Viewfinder stream, shutter & exposure controls"
 
   - type: textarea
     id: notes
     attributes:
-      label: "Anmerkungen / Besonderheiten / Fehler"
-      description: "Gab es Einschränkungen, Fehlermeldungen oder Besonderheiten bei deinem Modell?"
-      placeholder: "Optional: Details oder Konsolen-Logs..."
+      label: "Notes / Quirks / Issues"
+      description: "Were there any limitations, error messages, or model-specific quirks?"
+      placeholder: "Optional: Additional details or console logs..."

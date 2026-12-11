@@ -1,34 +1,34 @@
-name: "🐛 Fehler melden (Bug Report)"
-description: "Melde einen Fehler oder ein Verbindungsproblem mit FrameWinder."
+name: "🐛 Bug Report"
+description: "Report a bug or connection issue with FrameWinder."
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: input
     id: camera_model
     attributes:
-      label: "Kameramodell & Firmware"
-      placeholder: "z. B. Fujifilm X-T4 (FW 02.12)"
+      label: "Camera Model & Firmware"
+      placeholder: "e.g. Fujifilm X-T4 (FW 02.12)"
     validations:
       required: true
 
   - type: input
     id: ios_device
     attributes:
-      label: "iPhone / Mac & OS-Version"
-      placeholder: "z. B. iPhone 15 Pro (iOS 17.6) / macOS 14.6"
+      label: "iPhone / Mac & OS Version"
+      placeholder: "e.g. iPhone 15 Pro (iOS 17.6) / macOS 14.6"
     validations:
       required: true
 
   - type: dropdown
     id: area
     attributes:
-      label: "Betroffener Bereich"
+      label: "Affected Area"
       options:
-        - "Tab: Fotos (WLAN PTP/IP)"
-        - "Tab: Live-View (WLAN)"
-        - "Tab: BLE-Steuerung (Bluetooth LE)"
-        - "Verbindungsübergabe (BLE ↔ WLAN)"
-        - "Firmware-Prüfung"
+        - "Tab: Photos (Wi-Fi PTP/IP)"
+        - "Tab: Live-View (Wi-Fi)"
+        - "Tab: Bluetooth (Bluetooth LE)"
+        - "Connection Handoff (Bluetooth ↔ Wi-Fi)"
+        - "Firmware Update Check"
         - "macOS CLI (framewinder-cli) / FrameWinderCore"
     validations:
       required: true
@@ -36,17 +36,17 @@ body:
   - type: textarea
     id: steps
     attributes:
-      label: "Schritte zur Reproduktion"
-      description: "Wie lässt sich das Problem nachstellen?"
+      label: "Steps to Reproduce"
+      description: "How can this issue be reproduced?"
       placeholder: |
-        1. Kamera einschalten...
-        2. In der App auf '...' tippen...
-        3. Fehler tritt auf...
+        1. Turn on the camera...
+        2. Tap '...' in the app...
+        3. Observe the error...
     validations:
       required: true
 
   - type: textarea
     id: logs
     attributes:
-      label: "Fehlermeldung oder Protokoll-Log"
-      description: "Falls vorhanden, kopiere das Verbindungsprotokoll aus der App oder die Xcode-/CLI-Ausgabe hier hinein."
+      label: "Error Message or Protocol Log"
+      description: "If available, paste the connection log from the app or the Xcode/CLI output here."
