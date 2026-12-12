@@ -104,6 +104,9 @@ struct LiveViewMonitorView: View {
                     if liveView.isRecordingMovie {
                         recBadge
                     }
+                    if liveView.isFocusLocked {
+                        afBadge
+                    }
                     if liveView.fps > 0.5 {
                         fpsBadge
                     }
@@ -120,12 +123,16 @@ struct LiveViewMonitorView: View {
 
             HStack {
                 Spacer()
-                VStack(spacing: 14) {
+                VStack(spacing: 12) {
                     playPauseButton
-                    shutterButton(size: 64)
-                    videoRecordButton
+                    afButton
+                    primaryMonitorShutterButton(size: 64)
+                    if liveView.isVideoButtonVisible {
+                        captureModeToggleButton
+                    }
                     controlsButton
                 }
+                .animation(.easeInOut(duration: 0.2), value: liveView.isVideoButtonVisible)
                 .padding(.trailing, 12)
             }
         }
@@ -140,6 +147,9 @@ struct LiveViewMonitorView: View {
                 Spacer()
                 if liveView.isRecordingMovie {
                     recBadge
+                }
+                if liveView.isFocusLocked {
+                    afBadge
                 }
                 if liveView.fps > 0.5 {
                     fpsBadge
@@ -158,10 +168,17 @@ struct LiveViewMonitorView: View {
                 HStack {
                     controlsButton
                     Spacer()
-                    shutterButton(size: 68)
+                    afButton
                     Spacer()
-                    videoRecordButton
+                    primaryMonitorShutterButton(size: 68)
+                    Spacer()
+                    if liveView.isVideoButtonVisible {
+                        captureModeToggleButton
+                    } else {
+                        Color.clear.frame(width: 44, height: 44)
+                    }
                 }
+                .animation(.easeInOut(duration: 0.2), value: liveView.isVideoButtonVisible)
                 .padding(.horizontal, 12)
             }
             .padding(.horizontal, 16)
@@ -213,6 +230,15 @@ struct LiveViewMonitorView: View {
         .disabled(liveView.isStarting)
     }
 
+    @ViewBuilder
+    private func primaryMonitorShutterButton(size: CGFloat) -> some View {
+        if liveView.captureMode == .movie && liveView.isVideoButtonVisible {
+            videoShutterButton(size: size)
+        } else {
+            shutterButton(size: size)
+        }
+    }
+
     private func shutterButton(size: CGFloat) -> some View {
         let isDisabled = !liveView.isStreaming || liveView.isCapturing || liveView.isRecordingMovie
         return Button {
@@ -239,30 +265,74 @@ struct LiveViewMonitorView: View {
         .accessibilityLabel("Foto auslösen")
     }
 
-    private var videoRecordButton: some View {
+    private func videoShutterButton(size: CGFloat) -> some View {
         let isDisabled = !liveView.isStreaming || liveView.isCapturing
         return Button {
             Task { await liveView.toggleMovieRecording(using: store) }
         } label: {
             ZStack {
                 Circle()
-                    .fill(.ultraThinMaterial)
-                    .environment(\.colorScheme, .dark)
-                    .frame(width: 48, height: 48)
+                    .strokeBorder(.white.opacity(isDisabled ? 0.35 : 0.9), lineWidth: 3)
+                    .frame(width: size, height: size)
 
                 if liveView.isRecordingMovie {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(.red)
-                        .frame(width: 18, height: 18)
+                        .frame(width: size * 0.36, height: size * 0.36)
                 } else {
                     Circle()
-                        .fill(.red.opacity(isDisabled ? 0.4 : 1.0))
-                        .frame(width: 20, height: 20)
+                        .fill(.red.opacity(isDisabled ? 0.45 : 1.0))
+                        .frame(width: size - 14, height: size - 14)
                 }
             }
+            .frame(minWidth: 44, minHeight: 44)
         }
         .disabled(isDisabled)
         .accessibilityLabel(liveView.isRecordingMovie ? "Videoaufnahme stoppen" : "Videoaufnahme starten")
+    }
+
+    private var captureModeToggleButton: some View {
+        let isMovie = liveView.captureMode == .movie
+        return Button {
+            withAnimation(.easeInOut(duration: 0.15)) {
+                liveView.captureMode = isMovie ? .photo : .movie
+            }
+        } label: {
+            Image(systemName: isMovie ? "camera.fill" : "video.fill")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(.ultraThinMaterial, in: Circle())
+                .environment(\.colorScheme, .dark)
+        }
+        .disabled(liveView.isRecordingMovie || liveView.isCapturing)
+        .accessibilityLabel(isMovie ? "In Foto-Modus wechseln" : "In Video-Modus wechseln")
+    }
+
+    private var afButton: some View {
+        let isDisabled = !liveView.isStreaming || liveView.isFocusing || liveView.isCapturing
+        return Button {
+            Task { await liveView.toggleAutofocus(using: store) }
+        } label: {
+            Group {
+                if liveView.isFocusing {
+                    ProgressView().tint(.white)
+                } else {
+                    Text("AF")
+                        .font(.caption.bold().monospaced())
+                        .foregroundStyle(.white)
+                }
+            }
+            .frame(width: 44, height: 44)
+            .background(
+                liveView.isFocusLocked ? AnyShapeStyle(.green.opacity(0.85)) : AnyShapeStyle(.ultraThinMaterial),
+                in: Circle()
+            )
+            .environment(\.colorScheme, .dark)
+        }
+        .disabled(isDisabled)
+        .sensoryFeedback(.selection, trigger: liveView.isFocusLocked)
+        .accessibilityLabel(liveView.isFocusLocked ? "Autofokus entsperren" : "Autofokus scharfstellen")
     }
 
     private var controlsButton: some View {
@@ -277,6 +347,16 @@ struct LiveViewMonitorView: View {
                 .environment(\.colorScheme, .dark)
         }
         .accessibilityLabel("Belichtung und Filmsimulation anpassen")
+    }
+
+    private var afBadge: some View {
+        Text("AF")
+            .font(.caption2.bold().monospaced())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .background(.green.opacity(0.85), in: Capsule())
+            .accessibilityLabel("Autofokus scharfgestellt")
     }
 
     private var recBadge: some View {
@@ -400,154 +480,5 @@ struct LiveViewMonitorView: View {
             }
         }
         .presentationDetents([.medium, .large])
-    }
-}
-
-// MARK: - Wiederverwendbare Belichtungs- & Look-Karten
-
-struct LiveViewExposureCard: View {
-    let store: CameraSessionStore
-    let liveView: WiFiLiveViewStore
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("Belichtung steuern", systemImage: "dial.medium")
-                .font(.headline)
-
-            stepControlRow(
-                label: "Blende",
-                value: liveView.status?.formattedFNumber ?? "–",
-                kind: .fNumber
-            )
-            Divider()
-            stepControlRow(
-                label: "Verschlusszeit",
-                value: liveView.status?.formattedShutterSpeed ?? "–",
-                kind: .shutterSpeed
-            )
-            Divider()
-            stepControlRow(
-                label: "Belichtung (EV)",
-                value: liveView.status?.formattedExposureBias ?? "–",
-                kind: .exposureBias
-            )
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(
-            Color(uiColor: .secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-        )
-    }
-
-    private func stepControlRow(label: String, value: String, kind: CameraStepControlKind) -> some View {
-        HStack(spacing: 8) {
-            Text(label)
-                .font(.subheadline)
-            Spacer()
-            Button {
-                Task { await liveView.step(kind, up: false, using: store) }
-            } label: {
-                Image(systemName: "minus")
-                    .frame(minWidth: 36, minHeight: 28)
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel("\(label) verringern")
-            .disabled(!liveView.isStreaming || liveView.isUpdatingSetting)
-
-            Text(value)
-                .font(.subheadline.bold().monospacedDigit())
-                .frame(minWidth: 68, alignment: .center)
-
-            Button {
-                Task { await liveView.step(kind, up: true, using: store) }
-            } label: {
-                Image(systemName: "plus")
-                    .frame(minWidth: 36, minHeight: 28)
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel("\(label) erhöhen")
-            .disabled(!liveView.isStreaming || liveView.isUpdatingSetting)
-        }
-    }
-}
-
-struct LiveViewLookCard: View {
-    let store: CameraSessionStore
-    let liveView: WiFiLiveViewStore
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("ISO & Filmsimulation", systemImage: "film.stack")
-                .font(.headline)
-
-            HStack {
-                Text("ISO")
-                    .font(.subheadline)
-                Spacer()
-                if liveView.isoOptions.isEmpty {
-                    Text(liveView.status?.formattedISO ?? "–")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                } else {
-                    Menu {
-                        ForEach(liveView.isoOptions) { opt in
-                            Button(opt.label) {
-                                Task { await liveView.selectISO(opt.rawValue, using: store) }
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(liveView.status?.formattedISO ?? "Wählen")
-                                .fontWeight(.medium)
-                            Image(systemName: "chevron.up.chevron.down")
-                                .font(.caption2)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    }
-                    .disabled(!liveView.isStreaming || liveView.isUpdatingSetting)
-                }
-            }
-
-            Divider()
-
-            HStack {
-                Text("Filmsimulation")
-                    .font(.subheadline)
-                Spacer()
-                if liveView.filmSimOptions.isEmpty {
-                    Text(liveView.status?.formattedFilmSimulation ?? "–")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                } else {
-                    Menu {
-                        ForEach(liveView.filmSimOptions) { opt in
-                            Button(opt.label) {
-                                Task { await liveView.selectFilmSimulation(opt.rawValue, using: store) }
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(liveView.status?.formattedFilmSimulation ?? "Wählen")
-                                .fontWeight(.medium)
-                            Image(systemName: "chevron.up.chevron.down")
-                                .font(.caption2)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    }
-                    .disabled(!liveView.isStreaming || liveView.isUpdatingSetting)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(
-            Color(uiColor: .secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-        )
     }
 }

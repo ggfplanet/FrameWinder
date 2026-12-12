@@ -53,6 +53,9 @@ public struct CameraLiveViewStatus: Equatable, Sendable {
     public let shotsRemaining: UInt32
     public let movieRemainingSeconds: UInt32
     public let isLiveViewActive: Bool
+    public let isFocusLocked: Bool
+    public let focusPointRaw: UInt32
+    public let isMovieAvailable: Bool?
 
     public init(
         isoRaw: UInt32,
@@ -64,7 +67,10 @@ public struct CameraLiveViewStatus: Equatable, Sendable {
         batteryLevel: UInt32,
         shotsRemaining: UInt32,
         movieRemainingSeconds: UInt32,
-        isLiveViewActive: Bool
+        isLiveViewActive: Bool,
+        isFocusLocked: Bool = false,
+        focusPointRaw: UInt32 = 0,
+        isMovieAvailable: Bool? = nil
     ) {
         self.isoRaw = isoRaw
         self.fNumberRaw = fNumberRaw
@@ -76,6 +82,9 @@ public struct CameraLiveViewStatus: Equatable, Sendable {
         self.shotsRemaining = shotsRemaining
         self.movieRemainingSeconds = movieRemainingSeconds
         self.isLiveViewActive = isLiveViewActive
+        self.isFocusLocked = isFocusLocked
+        self.focusPointRaw = focusPointRaw
+        self.isMovieAvailable = isMovieAvailable
     }
 
     public var formattedFNumber: String {

@@ -288,10 +288,35 @@ struct WiFiLiveView: View {
                 Image(uiImage: img)
                     .resizable()
                     .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .onTapGesture {
-                        openMonitor()
+                    .overlay {
+                        GeometryReader { geo in
+                            ZStack {
+                                Color.clear
+                                    .contentShape(Rectangle())
+                                    .gesture(
+                                        SpatialTapGesture()
+                                            .onEnded { value in
+                                                let w = max(geo.size.width, 1)
+                                                let h = max(geo.size.height, 1)
+                                                let norm = CGPoint(
+                                                    x: min(max(value.location.x / w, 0), 1),
+                                                    y: min(max(value.location.y / h, 0), 1)
+                                                )
+                                                Task { await liveView.triggerAutofocus(normalizedPoint: norm, using: store) }
+                                            }
+                                    )
+
+                                if let pt = liveView.focusReticlePoint {
+                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                        .strokeBorder(liveView.isFocusLocked ? Color.green : Color.white, lineWidth: 2)
+                                        .frame(width: 44, height: 44)
+                                        .position(x: pt.x * geo.size.width, y: pt.y * geo.size.height)
+                                        .allowsHitTesting(false)
+                                }
+                            }
+                        }
                     }
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             } else {
                 VStack(spacing: 10) {
                     if liveView.isStarting || liveView.isStreaming {
@@ -315,7 +340,7 @@ struct WiFiLiveView: View {
 
             // Overlay oben links/rechts & Vollbild-Button unten rechts
             VStack {
-                HStack {
+                HStack(spacing: 6) {
                     if liveView.isRecordingMovie {
                         HStack(spacing: 5) {
                             Circle().fill(.red).frame(width: 8, height: 8)
@@ -327,6 +352,15 @@ struct WiFiLiveView: View {
                         .padding(.vertical, 4)
                         .background(.black.opacity(0.65), in: Capsule())
                         .accessibilityLabel("Videoaufnahme aktiv")
+                    }
+                    if liveView.isFocusLocked {
+                        Text("AF")
+                            .font(.caption2.bold().monospaced())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(.green.opacity(0.85), in: Capsule())
+                            .accessibilityLabel("Autofokus scharfgestellt")
                     }
                     Spacer()
                     if liveView.fps > 0.5 {
@@ -389,51 +423,112 @@ struct WiFiLiveView: View {
     }
 
     private var captureButtonsRow: some View {
-        HStack(spacing: 12) {
-            Button {
-                Task { await liveView.capturePhoto(using: store) }
-            } label: {
-                HStack(spacing: 8) {
-                    if liveView.isCapturing {
-                        ProgressView().tint(.white)
-                    } else {
-                        Image(systemName: "camera.circle.fill").font(.title3)
+        VStack(spacing: 10) {
+            if liveView.isVideoButtonVisible {
+                Picker(
+                    "Aufnahmemodus",
+                    selection: Binding(
+                        get: { liveView.captureMode },
+                        set: { liveView.captureMode = $0 }
+                    )
+                ) {
+                    ForEach(LiveViewCaptureMode.allCases) { mode in
+                        Text(mode.rawValue).tag(mode)
                     }
-                    Text("Foto auslösen")
-                        .fontWeight(.semibold)
                 }
-                .frame(maxWidth: .infinity)
+                .pickerStyle(.segmented)
+                .disabled(liveView.isRecordingMovie || liveView.isCapturing)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(!liveView.isStreaming || liveView.isCapturing || liveView.isRecordingMovie)
-            .sensoryFeedback(.impact(flexibility: .solid), trigger: liveView.isCapturing)
 
-            if liveView.isRecordingMovie {
-                Button(role: .destructive) {
-                    Task { await liveView.toggleMovieRecording(using: store) }
-                } label: {
-                    Label("Stopp", systemImage: "stop.circle.fill")
-                        .fontWeight(.semibold)
-                        .frame(minWidth: 105)
+            HStack(spacing: 12) {
+                if liveView.isFocusLocked {
+                    afControlButton
+                        .buttonStyle(.borderedProminent)
+                        .tint(.green)
+                        .fixedSize(horizontal: true, vertical: false)
+                } else {
+                    afControlButton
+                        .buttonStyle(.bordered)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
-                .controlSize(.large)
-                .disabled(!liveView.isStreaming || liveView.isCapturing)
-            } else {
-                Button {
-                    Task { await liveView.toggleMovieRecording(using: store) }
-                } label: {
-                    Label("Video", systemImage: "record.circle")
-                        .fontWeight(.semibold)
-                        .frame(minWidth: 105)
+
+                if liveView.captureMode == .movie && liveView.isVideoButtonVisible {
+                    if liveView.isRecordingMovie {
+                        Button(role: .destructive) {
+                            Task { await liveView.toggleMovieRecording(using: store) }
+                        } label: {
+                            Label("Aufnahme stoppen", systemImage: "stop.circle.fill")
+                                .fontWeight(.semibold)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                        .controlSize(.large)
+                        .disabled(!liveView.isStreaming || liveView.isCapturing)
+                    } else {
+                        Button {
+                            Task { await liveView.toggleMovieRecording(using: store) }
+                        } label: {
+                            Label("Video starten", systemImage: "record.circle")
+                                .fontWeight(.semibold)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                        .controlSize(.large)
+                        .disabled(!liveView.isStreaming || liveView.isCapturing)
+                    }
+                } else {
+                    Button {
+                        Task { await liveView.capturePhoto(using: store) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if liveView.isCapturing {
+                                ProgressView().tint(.white)
+                            } else {
+                                Image(systemName: "camera.circle.fill").font(.title3)
+                            }
+                            Text("Foto auslösen")
+                                .fontWeight(.semibold)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(!liveView.isStreaming || liveView.isCapturing || liveView.isRecordingMovie)
+                    .sensoryFeedback(.impact(flexibility: .solid), trigger: liveView.isCapturing)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .disabled(!liveView.isStreaming || liveView.isCapturing)
             }
         }
+        .animation(.easeInOut(duration: 0.2), value: liveView.isVideoButtonVisible)
+    }
+
+    private var afControlButton: some View {
+        Button {
+            Task { await liveView.toggleAutofocus(using: store) }
+        } label: {
+            HStack(spacing: 4) {
+                if liveView.isFocusing {
+                    ProgressView()
+                        .tint(liveView.isFocusLocked ? .white : .primary)
+                } else {
+                    Text("AF")
+                        .fontWeight(.bold)
+                        .lineLimit(1)
+                }
+            }
+            .frame(minWidth: 44)
+        }
+        .controlSize(.large)
+        .disabled(!liveView.isStreaming || liveView.isFocusing || liveView.isCapturing)
+        .sensoryFeedback(.selection, trigger: liveView.isFocusLocked)
+        .accessibilityLabel(liveView.isFocusLocked ? "Autofokus entsperren" : "Autofokus scharfstellen")
     }
 
     private func errorBanner(_ text: String) -> some View {

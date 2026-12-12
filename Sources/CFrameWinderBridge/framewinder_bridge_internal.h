@@ -12,6 +12,12 @@ struct FWBridgeSession {
     bool verbose;
     bool connected;
     bool liveview_active;
+    bool focus_locked;
+    uint32_t focus_point_raw;
+    bool has_movie_available;
+    bool movie_available;
+    bool has_d246;
+    uint32_t last_d246;
     int32_t exposure_bias;
     bool has_exposure_bias;
     uint32_t white_balance;
@@ -41,5 +47,7 @@ void fw_bridge_emit_log(
 );
 
 int fw_apply_apple_socket_options(struct PtpRuntime *r, int sockfd);
+
+int fw_bridge_poll_events_extended(FWBridgeSession *session);
 
 #endif /* FRAMEWINDER_BRIDGE_INTERNAL_H */

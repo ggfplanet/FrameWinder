@@ -10,11 +10,10 @@
 
 /* Forward declarations of libfuji helpers compiled into CLibFuji */
 int fuji_get_property_descriptors(struct PtpRuntime *r);
-int fuji_capture(struct PtpRuntime *r);
 
 /* ---------- Internal event parser (captures extended Live-View telemetry) ---------- */
 
-static int poll_events_extended(FWBridgeSession *session) {
+int fw_bridge_poll_events_extended(FWBridgeSession *session) {
     struct PtpRuntime *r = session->runtime;
     fujipriv_t *fuji = fuji_get(r);
 
@@ -88,6 +87,30 @@ static int poll_events_extended(FWBridgeSession *session) {
             case PTP_DPC_FUJI_MovieRemainingTime:
                 session->movie_remaining_sec = value;
                 break;
+            case PTP_DPC_FUJI_AFStatus:
+                session->focus_locked = (value != 0);
+                break;
+            case PTP_DPC_FUJI_FocusMeteringMode:
+                if (value != 0) {
+                    session->focus_point_raw = value;
+                }
+                break;
+            case PTP_DPC_FUJI_RecMode: {
+                bool avail = (value != 0);
+                if (!session->has_movie_available || session->movie_available != avail) {
+                    ptp_verbose_log(r, "RecMode (0xD019) -> %u (movie_available=%d)\n", value, avail ? 1 : 0);
+                }
+                session->has_movie_available = true;
+                session->movie_available = avail;
+                break;
+            }
+            case PTP_DPC_FUJI_LiveviewCaptureMode_D246:
+                if (!session->has_d246 || session->last_d246 != value) {
+                    ptp_verbose_log(r, "LiveviewCaptureMode (0xD246) -> 0x%X (%u)\n", value, value);
+                    session->has_d246 = true;
+                    session->last_d246 = value;
+                }
+                break;
             default:
                 break;
         }
@@ -114,6 +137,10 @@ static void fill_liveview_status(FWBridgeSession *session, FWBridgeLiveViewStatu
     out_status->shots_remaining = session->shots_remaining;
     out_status->movie_remaining_sec = session->movie_remaining_sec;
     out_status->liveview_active = session->liveview_active;
+    out_status->focus_locked = session->focus_locked;
+    out_status->focus_point_raw = session->focus_point_raw;
+    out_status->has_movie_available = session->has_movie_available;
+    out_status->movie_available = session->movie_available;
 }
 
 /* ---------- Live-View Lifecycle ---------- */
@@ -172,11 +199,28 @@ int32_t fw_bridge_enter_liveview(FWBridgeSession *session) {
     }
 
     session->liveview_active = true;
+    session->focus_locked = false;
+    session->focus_point_raw = 0;
+    session->has_movie_available = false;
+    session->movie_available = false;
+    session->has_d246 = false;
+    session->last_d246 = 0;
     drain_video_socket(r);
     /* Poll events twice so initial telemetry (ISO/Blende/Zeit/Akku/Restfotos) is populated immediately. */
-    (void)poll_events_extended(session);
+    (void)fw_bridge_poll_events_extended(session);
     usleep(30 * 1000);
-    (void)poll_events_extended(session);
+    (void)fw_bridge_poll_events_extended(session);
+    if (!session->has_movie_available) {
+        ptp_mutex_lock(r);
+        int rec_rc = ptp_get_prop_value(r, PTP_DPC_FUJI_RecMode);
+        if (rec_rc == 0) {
+            uint32_t rec_val = (uint32_t)ptp_parse_prop_value(r);
+            session->has_movie_available = true;
+            session->movie_available = (rec_val != 0);
+            ptp_verbose_log(r, "Initial RecMode (0xD019) = %u\n", rec_val);
+        }
+        ptp_mutex_unlock(r);
+    }
     return PTP_OK;
 }
 
@@ -200,6 +244,11 @@ int32_t fw_bridge_exit_liveview(
     }
 
     session->liveview_active = false;
+    session->focus_locked = false;
+    session->has_movie_available = false;
+    session->movie_available = false;
+    session->has_d246 = false;
+    session->last_d246 = 0;
     drain_video_socket(r);
 
     int gal_rc = fuji_config_image_gallery(r);
@@ -319,47 +368,9 @@ int32_t fw_bridge_get_liveview_status(
     if (session == NULL || session->runtime == NULL || out_status == NULL) {
         return PTP_RUNTIME_ERR;
     }
-    int rc = poll_events_extended(session);
+    int rc = fw_bridge_poll_events_extended(session);
     fill_liveview_status(session, out_status);
     return rc;
-}
-
-int32_t fw_bridge_capture_photo(FWBridgeSession *session) {
-    if (session == NULL || session->runtime == NULL || !session->connected) {
-        return PTP_RUNTIME_ERR;
-    }
-    int rc = fuji_capture(session->runtime);
-    if (rc != 0) {
-        snprintf(session->last_error, sizeof(session->last_error), "Foto-Ausloesung fehlgeschlagen (rc=%d)", rc);
-        return rc;
-    }
-    (void)poll_events_extended(session);
-    return PTP_OK;
-}
-
-int32_t fw_bridge_set_movie_recording(FWBridgeSession *session, bool start) {
-    if (session == NULL || session->runtime == NULL || !session->connected) {
-        return PTP_RUNTIME_ERR;
-    }
-    struct PtpCommand cmd;
-    memset(&cmd, 0, sizeof(cmd));
-    cmd.code = start ? PTP_OC_FUJI_InitiateMovieCapture : PTP_OC_FUJI_TerminateMovieCapture;
-    cmd.param_length = 0;
-
-    int rc = ptp_send(session->runtime, &cmd);
-    if (rc != 0) {
-        snprintf(
-            session->last_error,
-            sizeof(session->last_error),
-            "Video-%s fehlgeschlagen (rc=%d, Ret=0x%X)",
-            start ? "Start" : "Stopp",
-            rc,
-            ptp_get_return_code(session->runtime)
-        );
-        return rc;
-    }
-    (void)poll_events_extended(session);
-    return PTP_OK;
 }
 
 int32_t fw_bridge_step_control(
@@ -388,7 +399,7 @@ int32_t fw_bridge_step_control(
         snprintf(session->last_error, sizeof(session->last_error), "Belichtungs-Schritt abgelehnt (rc=%d)", rc);
         return rc;
     }
-    (void)poll_events_extended(session);
+    (void)fw_bridge_poll_events_extended(session);
     return PTP_OK;
 }
 
@@ -441,7 +452,7 @@ int32_t fw_bridge_set_prop_u16(
         snprintf(session->last_error, sizeof(session->last_error), "Property 0x%04X setzen abgelehnt (rc=%d)", prop_code, rc);
         return rc;
     }
-    (void)poll_events_extended(session);
+    (void)fw_bridge_poll_events_extended(session);
     return PTP_OK;
 }
 
@@ -458,7 +469,7 @@ int32_t fw_bridge_set_prop_u32(
         snprintf(session->last_error, sizeof(session->last_error), "Property 0x%04X setzen abgelehnt (rc=%d)", prop_code, rc);
         return rc;
     }
-    (void)poll_events_extended(session);
+    (void)fw_bridge_poll_events_extended(session);
     return PTP_OK;
 }
 

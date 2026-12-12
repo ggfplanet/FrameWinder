@@ -171,6 +171,10 @@ typedef struct {
     uint32_t shots_remaining;
     uint32_t movie_remaining_sec;
     bool liveview_active;
+    bool focus_locked;
+    uint32_t focus_point_raw;
+    bool has_movie_available;
+    bool movie_available;
 } FWBridgeLiveViewStatus;
 
 /// Switches the active Wi-Fi session into Live-View mode and opens event/video sockets.
@@ -197,8 +201,14 @@ int32_t fw_bridge_get_liveview_status(
     FWBridgeLiveViewStatus *out_status
 );
 
-/// Triggers a still photo capture over Wi-Fi (PTP_OC_InitiateCapture).
+/// Triggers a still photo capture over Wi-Fi (PTP_OC_InitiateCapture) and clears post-capture preview state.
 int32_t fw_bridge_capture_photo(FWBridgeSession *session);
+
+/// Locks S1 autofocus at the current focus point (grid_x == 0 || grid_y == 0) or Touch-AF coordinates (0x9026).
+int32_t fw_bridge_autofocus(FWBridgeSession *session, uint8_t grid_x, uint8_t grid_y);
+
+/// Unlocks S1 autofocus/exposure lock (0x9027).
+int32_t fw_bridge_unlock_focus(FWBridgeSession *session);
 
 /// Starts (`start == true`) or stops (`start == false`) movie recording over Wi-Fi (0x9020/0x9021).
 int32_t fw_bridge_set_movie_recording(FWBridgeSession *session, bool start);

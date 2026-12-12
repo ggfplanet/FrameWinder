@@ -76,7 +76,10 @@ public extension CameraWiFiClient {
             batteryLevel: raw.battery_level,
             shotsRemaining: raw.shots_remaining,
             movieRemainingSeconds: raw.movie_remaining_sec,
-            isLiveViewActive: raw.liveview_active
+            isLiveViewActive: raw.liveview_active,
+            isFocusLocked: raw.focus_locked,
+            focusPointRaw: raw.focus_point_raw,
+            isMovieAvailable: raw.has_movie_available ? raw.movie_available : nil
         )
     }
 
@@ -87,6 +90,32 @@ public extension CameraWiFiClient {
         guard rc == 0 else {
             throw CameraError.protocolError(
                 operation: "CapturePhoto",
+                code: rc,
+                detail: lastErrorDetail(fallbackCode: rc)
+            )
+        }
+    }
+
+    /// Loest Autofokus / S1-Sperre (`0x9026`) am aktuellen Messfeld (`0, 0`) oder per Touch-AF aus.
+    func triggerAutofocus(gridX: UInt8 = 0, gridY: UInt8 = 0) throws {
+        guard let session else { throw CameraError.notConnected }
+        let rc = fw_bridge_autofocus(session, gridX, gridY)
+        guard rc == 0 else {
+            throw CameraError.protocolError(
+                operation: "Autofocus",
+                code: rc,
+                detail: lastErrorDetail(fallbackCode: rc)
+            )
+        }
+    }
+
+    /// Hebt die S1-Fokus- und Belichtungssperre (`0x9027`) wieder auf.
+    func unlockAutofocus() throws {
+        guard let session else { throw CameraError.notConnected }
+        let rc = fw_bridge_unlock_focus(session)
+        guard rc == 0 else {
+            throw CameraError.protocolError(
+                operation: "UnlockAutofocus",
                 code: rc,
                 detail: lastErrorDetail(fallbackCode: rc)
             )

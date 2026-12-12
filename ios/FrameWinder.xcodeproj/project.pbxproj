@@ -28,6 +28,7 @@
 		C97191525B85290DFDF16534 /* TransferOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75A09ED8B987501B41344B99 /* TransferOverlayView.swift */; };
 		D1CC66B5EC7B4CC0185DA767 /* WiFiLiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5622E901D81B0FD6665B0526 /* WiFiLiveView.swift */; };
 		E77EEE0FDE5A6E304CE9D624 /* CameraPairingGuideCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CDD1712E9F25C49CA59887 /* CameraPairingGuideCard.swift */; };
+		F5EB0AAFCFD6DEC163311231 /* LiveViewControlCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E8B6E2E2D3CD9D1EC7FE16 /* LiveViewControlCards.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +55,7 @@
 		D822A976F576CFE605B3B3CD /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryView.swift; sourceTree = "<group>"; };
 		E01D2BC7CE96961E163989E0 /* ConnectionModeBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionModeBadge.swift; sourceTree = "<group>"; };
 		F156E4925A6F7DE5F6097208 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F1E8B6E2E2D3CD9D1EC7FE16 /* LiveViewControlCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveViewControlCards.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +88,7 @@
 				F156E4925A6F7DE5F6097208 /* ContentView.swift */,
 				BC74A46C4136E03F3E5193E1 /* GalleryFilterBar.swift */,
 				D822A976F576CFE605B3B3CD /* GalleryView.swift */,
+				F1E8B6E2E2D3CD9D1EC7FE16 /* LiveViewControlCards.swift */,
 				8988131EB71FC55489198570 /* LiveViewMonitorView.swift */,
 				AF6535AFC57C0A3A16CAA53A /* PhotoGridCell.swift */,
 				2F5C6A8C61AC3C7740C3DA1E /* PhotoPreviewView.swift */,
@@ -231,6 +234,7 @@
 				6DA1D12D2B1150BC01F12379 /* FrameWinderApp.swift in Sources */,
 				2D2AC8785DCB38833F386A6A /* GalleryFilterBar.swift in Sources */,
 				16680F9A3667B55A14CDF419 /* GalleryView.swift in Sources */,
+				F5EB0AAFCFD6DEC163311231 /* LiveViewControlCards.swift in Sources */,
 				91952D6CCA42ED7D0C748559 /* LiveViewMonitorView.swift in Sources */,
 				1BB7744BBA1A4B41B9FDD157 /* LocationService.swift in Sources */,
 				39D7EE007ED0DEBFBFA5A033 /* PhotoGridCell.swift in Sources */,

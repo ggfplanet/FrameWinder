@@ -3,6 +3,13 @@ import Observation
 import UIKit
 import FrameWinderCore
 
+enum LiveViewCaptureMode: String, CaseIterable, Identifiable {
+    case photo = "Foto"
+    case movie = "Video"
+
+    var id: String { rawValue }
+}
+
 /// Zustand und Stream-Steuerung fuer den WLAN-Live-View-Tab (getrennt von BLE!).
 /// Teilt sich die bestehende `CameraWiFiClient`-Session und serielle `ptpQueue`
 /// mit `CameraSessionStore`, damit die Kamera ihr WLAN beim Tab-Wechsel nie abschaltet.
@@ -17,11 +24,21 @@ final class WiFiLiveViewStore {
     var isStarting: Bool = false
     var isStreaming: Bool = false
     var isCapturing: Bool = false
+    var isFocusing: Bool = false
+    var isFocusLocked: Bool = false
+    var focusReticlePoint: CGPoint?
     var isRecordingMovie: Bool = false
+    var captureMode: LiveViewCaptureMode = .photo
     var isUpdatingSetting: Bool = false
     var fps: Double = 0
     var errorMessage: String?
     var statusNote: String?
+
+    /// Zeigt den Video-Button nur an, wenn Video laut Kamera (`0xD019`) verfuegbar ist,
+    /// eine Aufnahme laeuft oder die Kamera `0xD019` nicht meldet (Fallback).
+    var isVideoButtonVisible: Bool {
+        isRecordingMovie || (status?.isMovieAvailable ?? true)
+    }
 
     private var streamTask: Task<Void, Never>?
     private var startTask: Task<Void, Never>?
@@ -90,6 +107,9 @@ final class WiFiLiveViewStore {
         let wasActive = isStreaming || isRecordingMovie
         isStreaming = false
         isRecordingMovie = false
+        isFocusing = false
+        isFocusLocked = false
+        focusReticlePoint = nil
         fps = 0
 
         guard wasActive, store.isConnected else { return }
@@ -118,6 +138,8 @@ final class WiFiLiveViewStore {
                 return try client.fetchLiveViewStatus()
             }
             status = updated
+            isFocusLocked = updated.isFocusLocked
+            focusReticlePoint = nil
             statusNote = "Foto aufgenommen!"
             store.logExternal("[Live-View] Foto ueber WLAN ausgeloest.")
         } catch {
@@ -126,6 +148,79 @@ final class WiFiLiveViewStore {
         }
 
         isCapturing = false
+    }
+
+    // MARK: - Autofokus (S1-Sperre & Touch-AF)
+
+    func triggerAutofocus(normalizedPoint: CGPoint? = nil, using store: CameraSessionStore) async {
+        guard isStreaming, !isFocusing, !isCapturing else { return }
+        isFocusing = true
+        errorMessage = nil
+        if let pt = normalizedPoint {
+            focusReticlePoint = pt
+        }
+
+        let gridX: UInt8
+        let gridY: UInt8
+        if let pt = normalizedPoint {
+            let cx = min(max(pt.x, 0), 1)
+            let cy = min(max(pt.y, 0), 1)
+            gridX = UInt8(min(max(Int((cx * 12.0).rounded()) + 1, 1), 13))
+            gridY = UInt8(min(max(Int((cy * 8.0).rounded()) + 1, 1), 9))
+        } else {
+            gridX = 0
+            gridY = 0
+        }
+
+        do {
+            let updated = try await store.performWithWiFiClient { client in
+                try client.triggerAutofocus(gridX: gridX, gridY: gridY)
+                return try client.fetchLiveViewStatus()
+            }
+            status = updated
+            isFocusLocked = true
+            statusNote = "AF scharfgestellt (Fokus gesperrt)"
+            store.logExternal("[Live-View] AF scharfgestellt (\(gridX == 0 ? "aktuelles Feld" : "\(gridX)x\(gridY)"))")
+        } catch {
+            if normalizedPoint != nil {
+                focusReticlePoint = nil
+            }
+            errorMessage = "Autofokus fehlgeschlagen: \(error.localizedDescription)"
+            store.logExternal("[Live-View ERR] AF: \(error.localizedDescription)")
+        }
+
+        isFocusing = false
+    }
+
+    func unlockAutofocus(using store: CameraSessionStore) async {
+        guard isStreaming, !isFocusing, !isCapturing else { return }
+        isFocusing = true
+        errorMessage = nil
+
+        do {
+            let updated = try await store.performWithWiFiClient { client in
+                try client.unlockAutofocus()
+                return try client.fetchLiveViewStatus()
+            }
+            status = updated
+            isFocusLocked = false
+            focusReticlePoint = nil
+            statusNote = "Fokus entsperrt"
+            store.logExternal("[Live-View] Fokus entsperrt.")
+        } catch {
+            errorMessage = "Fokus-Freigabe fehlgeschlagen: \(error.localizedDescription)"
+            store.logExternal("[Live-View ERR] AF Unlock: \(error.localizedDescription)")
+        }
+
+        isFocusing = false
+    }
+
+    func toggleAutofocus(using store: CameraSessionStore) async {
+        if isFocusLocked {
+            await unlockAutofocus(using: store)
+        } else {
+            await triggerAutofocus(using: store)
+        }
     }
 
     func toggleMovieRecording(using store: CameraSessionStore) async {
@@ -246,6 +341,12 @@ final class WiFiLiveViewStore {
                         lastStatusPoll = Date()
                         if let st = try? await store.performWithWiFiClient({ try $0.fetchLiveViewStatus() }) {
                             self.status = st
+                            if !self.isFocusing {
+                                self.isFocusLocked = st.isFocusLocked
+                            }
+                            if st.isMovieAvailable == false && !self.isRecordingMovie {
+                                self.captureMode = .photo
+                            }
                         }
                     }
                 } catch {

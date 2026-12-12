@@ -77,6 +77,9 @@ final class FrameWinderCoreTests: XCTestCase {
 
         let okStr = fw_bridge_error_string(0).map { String(cString: $0) }
         XCTAssertEqual(okStr, "OK")
+
+        XCTAssertNotEqual(fw_bridge_autofocus(nil, 0, 0), 0)
+        XCTAssertNotEqual(fw_bridge_unlock_focus(nil), 0)
     }
 
     /// Prueft ueber einen lokalen Loopback-TCP-Socket, dass CFrameWinderBridge das exakte
