@@ -54,7 +54,7 @@ struct FrameWinderCLI {
         if devices.isEmpty {
             print("\nKeine Fujifilm-Kamera gefunden.")
             print("Tipps:")
-            print("  1) An der X-T4: Einrichtung -> Verbindungseinstellung -> Bluetooth/Smartphone -> Bluetooth EIN")
+            print("  1) An der Kamera: Einrichtung -> Verbindungseinstellung -> Bluetooth/Smartphone -> Bluetooth EIN")
             print("  2) Fuer das erste Koppeln: 'Kopplungsregistrierung' starten")
             print("  3) Testweise alle BLE-Geraete anzeigen: framewinder-cli ble-scan --all")
             return
@@ -363,11 +363,11 @@ struct FrameWinderCLI {
 
     private static func printUsage() {
         print("""
-        framewinder-cli – Machbarkeits-Test fuer Fujifilm X-T4 (BLE + WLAN PTP/IP)
+        framewinder-cli – Diagnose-Tool fuer kompatible Fujifilm-Kameras (BLE + WLAN PTP/IP)
 
         BEFEHLE:
           ble-scan   [--timeout 8] [--all]
-                     Sucht nach der X-T4 per Bluetooth LE und zeigt Token/Services.
+                     Sucht nach einer Fujifilm-Kamera per Bluetooth LE und zeigt Token/Services.
 
           ble-wifi   [--name X-T4] [--token HEX] [--no-trigger] [--timeout 8]
                      Koppelt per BLE, liest WLAN-SSID & Passwort aus und startet den Hotspot.

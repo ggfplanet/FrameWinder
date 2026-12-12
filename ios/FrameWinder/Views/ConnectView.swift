@@ -7,11 +7,17 @@ struct ConnectView: View {
     @State private var showLogs = false
     @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize: CGFloat = 46
 
+    private var isUnpaired: Bool { store.savedTokenHex.isEmpty }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
                 headerSection
-                bluetoothCard
+                if isUnpaired {
+                    CameraPairingGuideCard(store: store, remote: remote)
+                } else {
+                    bluetoothCard
+                }
                 wifiConnectCard
 
                 if let error = store.errorMessage {
@@ -48,27 +54,35 @@ struct ConnectView: View {
     }
 
     private var headerSection: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "camera.aperture")
-                .font(.system(size: heroIconSize, weight: .regular))
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(.primary)
-                .accessibilityHidden(true)
+        VStack(spacing: isUnpaired ? 6 : 10) {
+            if !isUnpaired {
+                Image(systemName: "camera.aperture")
+                    .font(.system(size: heroIconSize, weight: .regular))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(.primary)
+                    .accessibilityHidden(true)
+            }
 
             Text("FrameWinder Direkt-Transfer")
                 .font(.title3.bold())
                 .multilineTextAlignment(.center)
 
-            Text("Original-JPEGs (6240 × 4160) & Live-View über Kamera-WLAN für kompatible Fujifilm-Kameras. Für schnelles Auslösen & GPS reicht der Tab „Bluetooth“ ohne WLAN.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            Text(
+                isUnpaired
+                ? "Kopple deine Fujifilm-Kamera einmalig per Bluetooth – danach starten Foto-Transfer, Live-View und Fernauslöser sofort."
+                : "Original-JPEGs in voller Auflösung & Live-View über Kamera-WLAN für kompatible Fujifilm-Kameras. Für schnelles Auslösen & GPS reicht der Tab „Bluetooth“ ohne WLAN."
+            )
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
 
-            ConnectionModeBadge(style: .wifiRequired)
-                .padding(.top, 4)
+            if !isUnpaired {
+                ConnectionModeBadge(style: .wifiRequired)
+                    .padding(.top, 4)
+            }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
+        .padding(.vertical, isUnpaired ? 2 : 8)
     }
 
     private var bluetoothCard: some View {
@@ -77,11 +91,13 @@ struct ConnectView: View {
                 .font(.headline)
 
             if store.savedTokenHex.isEmpty {
-                Text("Einmalig: Öffne an der X-T4 „Bluetooth/Smartphone → Kopplungsregistrierung“ und tippe auf Koppeln.")
+                Text("Einmalig: Öffne an der Kamera „Bluetooth/Smartphone → Kopplungsregistrierung“ und tippe auf Koppeln.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
-                Text("Gekoppelt (Token: \(store.savedTokenHex) · WLAN: \(store.savedSSID)). Kamera einfach im Liveview einschalten.")
+                Text(store.savedSSID.isEmpty
+                     ? "Gekoppelt (Token: \(store.savedTokenHex)). Kamera einfach im Liveview einschalten."
+                     : "Gekoppelt (Token: \(store.savedTokenHex) · WLAN: \(store.savedSSID)). Kamera einfach im Liveview einschalten.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -102,6 +118,12 @@ struct ConnectView: View {
                     pairButton
                 }
             }
+
+            DisclosureGroup("Anleitung für erneutes Koppeln") {
+                CameraPairingStepsList()
+                    .padding(.top, 8)
+            }
+            .font(.footnote.weight(.medium))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
@@ -142,28 +164,25 @@ struct ConnectView: View {
 
     private var wifiConnectCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Schritt 2: Mit Kamera verbinden", systemImage: "wifi")
-                .font(.headline)
+            Label(
+                isUnpaired ? "Optional: Direkt per Kamera-WLAN verbinden" : "Schritt 2: Mit Kamera verbinden",
+                systemImage: "wifi"
+            )
+            .font(.headline)
 
-            Text("Verbinde dein iPhone im WLAN-Menü mit „\(store.savedSSID)“ und tippe dann auf Verbinden.")
+            Text(store.savedSSID.isEmpty
+                 ? "Verbinde dein iPhone im WLAN-Menü mit dem Kamera-WLAN und tippe dann auf Verbinden."
+                 : "Verbinde dein iPhone im WLAN-Menü mit „\(store.savedSSID)“ und tippe dann auf Verbinden.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
 
-            Button {
-                Task { await store.connectWiFi(activeBLERemote: remote) }
-            } label: {
-                HStack(spacing: 8) {
-                    if store.isConnectingWiFi {
-                        ProgressView().tint(.white)
-                    }
-                    Text(store.isConnectingWiFi ? "Verbinde mit X-T4…" : "Mit Kamera verbinden")
-                        .fontWeight(.semibold)
-                }
-                .frame(maxWidth: .infinity)
+            if isUnpaired {
+                wifiConnectActionButton
+                    .buttonStyle(.bordered)
+            } else {
+                wifiConnectActionButton
+                    .buttonStyle(.borderedProminent)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(store.isConnectingWiFi)
 
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -182,6 +201,23 @@ struct ConnectView: View {
             Color(uiColor: .secondarySystemGroupedBackground),
             in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
+    }
+
+    private var wifiConnectActionButton: some View {
+        Button {
+            Task { await store.connectWiFi(activeBLERemote: remote) }
+        } label: {
+            HStack(spacing: 8) {
+                if store.isConnectingWiFi {
+                    ProgressView().tint(isUnpaired ? .primary : .white)
+                }
+                Text(store.isConnectingWiFi ? "Verbinde mit Kamera…" : "Mit Kamera verbinden")
+                    .fontWeight(.semibold)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .disabled(store.isConnectingWiFi)
     }
 
     private func errorBanner(_ text: String) -> some View {

@@ -1,7 +1,7 @@
 import SwiftUI
 import FrameWinderCore
 
-/// Tab 3: Bluetooth-Fernsteuerung für die Fujifilm X-T4 (ohne WLAN-Verbrauch):
+/// Tab 3: Bluetooth-Fernsteuerung für kompatible Fujifilm-Kameras (ohne WLAN-Verbrauch):
 /// Fernauslöser, Bulb, Intervallometer, GPS-Geotagging & Objektiv-/Kamera-Info.
 struct BLERemoteView: View {
     let remote: BLERemoteStore
@@ -16,7 +16,15 @@ struct BLERemoteView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    connectionHeaderCard
+                    if savedTokenHex.isEmpty && !remote.isConnected {
+                        CameraPairingGuideCard(store: store, remote: remote)
+
+                        if let err = store.errorMessage {
+                            errorCard(err)
+                        }
+                    } else {
+                        connectionHeaderCard
+                    }
 
                     if let banner = remote.statusBanner {
                         Text(banner)
@@ -88,14 +96,14 @@ struct BLERemoteView: View {
                     Image(systemName: "wifi.exclamationmark")
                         .foregroundStyle(.orange)
                         .accessibilityHidden(true)
-                    Text("Aktive WLAN-Verbindung belegt die X-T4. Solange Kamera-WLAN läuft, schaltet die Kamera Bluetooth stumm. Ein Tipp unten trennt WLAN sauber und wechselt zu Bluetooth.")
+                    Text("Aktive WLAN-Verbindung belegt die Kamera. Solange Kamera-WLAN läuft, schaltet sie Bluetooth stumm. Ein Tipp unten trennt WLAN sauber und wechselt zu Bluetooth.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 .padding(10)
                 .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             } else if savedTokenHex.isEmpty && !remote.isConnected {
-                Text("Bitte kopple deine X-T4 zuerst einmalig im Tab „Fotos“.")
+                Text("Bitte kopple deine Kamera zuerst einmalig im Tab „Fotos“.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else if !remote.isConnected {
@@ -116,7 +124,7 @@ struct BLERemoteView: View {
                     Task {
                         if store.isConnected {
                             isSwitchingFromWiFi = true
-                            remote.statusBanner = "Trenne Kamera-WLAN und warte kurz, bis die X-T4 Bluetooth wieder freigibt…"
+                            remote.statusBanner = "Trenne Kamera-WLAN und warte kurz, bis die Kamera Bluetooth wieder freigibt…"
                             await liveView.stopLiveView(using: store)
                             await store.disconnectAndWait()
                             try? await Task.sleep(nanoseconds: 2_500_000_000)
@@ -133,7 +141,7 @@ struct BLERemoteView: View {
                             isSwitchingFromWiFi
                             ? "Wechsle von WLAN zu Bluetooth…"
                             : (remote.isConnecting
-                               ? "Verbinde mit X-T4…"
+                               ? "Verbinde mit Kamera…"
                                : (store.isConnected
                                   ? "WLAN trennen & per Bluetooth verbinden"
                                   : "Per Bluetooth verbinden"))

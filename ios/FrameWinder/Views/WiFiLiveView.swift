@@ -126,7 +126,7 @@ struct WiFiLiveView: View {
                         .font(.title3.bold())
                         .multilineTextAlignment(.center)
 
-                    Text("Für das Live-Sucherbild, Video-Aufnahme sowie ISO, Blende, Verschlusszeit und Filmsimulation wird eine aktive WLAN-Verbindung zur X-T4 benötigt.")
+                    Text("Für das Live-Sucherbild, Video-Aufnahme sowie ISO, Blende, Verschlusszeit und Filmsimulation wird eine aktive WLAN-Verbindung zur Kamera benötigt.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -158,39 +158,51 @@ struct WiFiLiveView: View {
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous)
                 )
 
+                if store.savedTokenHex.isEmpty {
+                    CameraPairingGuideCard(store: store, remote: remote)
+                }
+
                 // Direkte WLAN-Verbindungsaktionen
                 VStack(alignment: .leading, spacing: 12) {
-                    Label("Kamera-WLAN starten & verbinden", systemImage: "wifi")
-                        .font(.headline)
+                    Label(
+                        store.savedTokenHex.isEmpty ? "Optional: Direkt per Kamera-WLAN verbinden" : "Kamera-WLAN starten & verbinden",
+                        systemImage: "wifi"
+                    )
+                    .font(.headline)
 
-                    if let status = store.bleStatusMessage {
-                        Text(status)
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(.tint)
-                    }
-
-                    Button {
-                        Task { await store.wakeWiFiOverBLE(activeBLERemote: remote) }
-                    } label: {
-                        HStack(spacing: 8) {
-                            if store.isBusyBLE { ProgressView().tint(.white) }
-                            Text(remote.isConnected
-                                 ? "1. WLAN direkt per BLE starten (\(store.savedSSID))"
-                                 : "1. WLAN per BLE wecken (\(store.savedSSID))")
-                                .fontWeight(.semibold)
+                    if !store.savedTokenHex.isEmpty {
+                        if let status = store.bleStatusMessage {
+                            Text(status)
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(.tint)
                         }
-                        .frame(maxWidth: .infinity)
+
+                        let ssidSuffix = store.savedSSID.isEmpty ? "" : " (\(store.savedSSID))"
+                        Button {
+                            Task { await store.wakeWiFiOverBLE(activeBLERemote: remote) }
+                        } label: {
+                            HStack(spacing: 8) {
+                                if store.isBusyBLE { ProgressView().tint(.white) }
+                                Text(remote.isConnected
+                                     ? "1. WLAN direkt per BLE starten\(ssidSuffix)"
+                                     : "1. WLAN per BLE wecken\(ssidSuffix)")
+                                    .fontWeight(.semibold)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .disabled(store.isBusyBLE)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(store.isBusyBLE || store.savedTokenHex.isEmpty)
 
                     Button {
                         Task { await store.connectWiFi(activeBLERemote: remote) }
                     } label: {
                         HStack(spacing: 8) {
                             if store.isConnectingWiFi { ProgressView() }
-                            Text(store.isConnectingWiFi ? "Verbinde mit X-T4…" : "2. Mit Kamera-WLAN verbinden")
+                            Text(store.isConnectingWiFi
+                                 ? "Verbinde mit Kamera…"
+                                 : (store.savedTokenHex.isEmpty ? "Mit Kamera-WLAN verbinden" : "2. Mit Kamera-WLAN verbinden"))
                                 .fontWeight(.semibold)
                         }
                         .frame(maxWidth: .infinity)

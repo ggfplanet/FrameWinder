@@ -121,7 +121,7 @@ extension CameraBLEManager: CBCentralManagerDelegate, CBPeripheralDelegate {
             bytes.append(UInt8(now.minute ?? 0))
             bytes.append(UInt8(now.second ?? 0))
             peripheral.writeValue(bytes, for: timeChar, type: .withResponse)
-            log("Zeitstempel auf NOT1-Anfrage an X-T4 gesendet.")
+            log("Zeitstempel auf NOT1-Anfrage an Kamera gesendet.")
             return
         }
         if characteristic.uuid == CameraBLEUUIDs.ind1Char {

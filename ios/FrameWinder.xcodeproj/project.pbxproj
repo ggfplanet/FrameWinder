@@ -27,6 +27,7 @@
 		9FD3E2D9BF2C329CE363034D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7E6A4317BDEDC57F50AF947C /* Assets.xcassets */; };
 		C97191525B85290DFDF16534 /* TransferOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75A09ED8B987501B41344B99 /* TransferOverlayView.swift */; };
 		D1CC66B5EC7B4CC0185DA767 /* WiFiLiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5622E901D81B0FD6665B0526 /* WiFiLiveView.swift */; };
+		E77EEE0FDE5A6E304CE9D624 /* CameraPairingGuideCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CDD1712E9F25C49CA59887 /* CameraPairingGuideCard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +42,7 @@
 		4D244C1676BC95DA800BAF21 /* CameraSessionStore+Filters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraSessionStore+Filters.swift"; sourceTree = "<group>"; };
 		5622E901D81B0FD6665B0526 /* WiFiLiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiLiveView.swift; sourceTree = "<group>"; };
 		64447397E0C92BDDD781AA84 /* BLERemoteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLERemoteStore.swift; sourceTree = "<group>"; };
+		65CDD1712E9F25C49CA59887 /* CameraPairingGuideCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPairingGuideCard.swift; sourceTree = "<group>"; };
 		75A09ED8B987501B41344B99 /* TransferOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferOverlayView.swift; sourceTree = "<group>"; };
 		76FD0C66270D853FC1834217 /* BLERemoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLERemoteView.swift; sourceTree = "<group>"; };
 		7E6A4317BDEDC57F50AF947C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -78,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				76FD0C66270D853FC1834217 /* BLERemoteView.swift */,
+				65CDD1712E9F25C49CA59887 /* CameraPairingGuideCard.swift */,
 				E01D2BC7CE96961E163989E0 /* ConnectionModeBadge.swift */,
 				242C1820EF6566560A0909D3 /* ConnectView.swift */,
 				F156E4925A6F7DE5F6097208 /* ContentView.swift */,
@@ -219,6 +222,7 @@
 			files = (
 				5F1DFF0D2090CE63D798A135 /* BLERemoteStore.swift in Sources */,
 				23C9F993FD68349CCAFE388F /* BLERemoteView.swift in Sources */,
+				E77EEE0FDE5A6E304CE9D624 /* CameraPairingGuideCard.swift in Sources */,
 				18A9A935A5D179D270403F85 /* CameraSessionStore+Filters.swift in Sources */,
 				2A0AA61A6D7308D0F4116F11 /* CameraSessionStore.swift in Sources */,
 				258D9C176323DCFF5CB434F9 /* ConnectView.swift in Sources */,

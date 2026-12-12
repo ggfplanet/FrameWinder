@@ -107,7 +107,7 @@ extension CameraSessionStore {
             await loadNextPhotoPage()
         } catch {
             galleryFilter.starFilter = previousFilter
-            galleryFilter.starFilterNotice = "Kamera-Sternfilter wird von deiner X-T4 in diesem Modus nicht akzeptiert (\(error.localizedDescription)). Datums- und Import-Filter funktionieren weiterhin lokal."
+            galleryFilter.starFilterNotice = "Kamera-Sternfilter wird von deiner Kamera in diesem Modus nicht akzeptiert (\(error.localizedDescription)). Datums- und Import-Filter funktionieren weiterhin lokal."
             appendLog("[Filter ERR] \(error.localizedDescription)")
             isApplyingFilter = false
         }

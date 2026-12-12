@@ -26,7 +26,7 @@ final class WiFiLiveViewStore {
     private var streamTask: Task<Void, Never>?
     private var startTask: Task<Void, Never>?
 
-    /// Startet den WLAN-Live-View-Modus auf der bereits verbundenen X-T4.
+    /// Startet den WLAN-Live-View-Modus auf der bereits verbundenen Kamera.
     func startLiveView(using store: CameraSessionStore) async {
         guard store.isConnected else { return }
         guard store.transferState == nil else {
@@ -43,7 +43,7 @@ final class WiFiLiveViewStore {
             guard let self else { return }
             self.isStarting = true
             self.errorMessage = nil
-            self.statusNote = "Wechsle X-T4 in den Live-View-Modus..."
+            self.statusNote = "Wechsle Kamera in den Live-View-Modus..."
             store.pauseGalleryBackgroundWork()
 
             do {
@@ -76,7 +76,7 @@ final class WiFiLiveViewStore {
         await task.value
     }
 
-    /// Beendet Live-View sauber und wechselt die X-T4 zurueck in den Galerie-Modus.
+    /// Beendet Live-View sauber und wechselt die Kamera zurueck in den Galerie-Modus.
     func stopLiveView(using store: CameraSessionStore) async {
         if let pendingStart = startTask {
             await pendingStart.value
@@ -144,7 +144,7 @@ final class WiFiLiveViewStore {
             statusNote = targetStart ? "Videoaufnahme laeuft..." : "Videoaufnahme gestoppt."
             store.logExternal("[Live-View] Video \(targetStart ? "gestartet" : "gestoppt").")
         } catch {
-            errorMessage = "Video-\(targetStart ? "Start" : "Stopp") fehlgeschlagen: \(error.localizedDescription)\nHinweis: Steht der X-T4 Still/Movie-Schalter auf MOVIE?"
+            errorMessage = "Video-\(targetStart ? "Start" : "Stopp") fehlgeschlagen: \(error.localizedDescription)\nHinweis: Steht der Still/Movie-Schalter der Kamera auf MOVIE?"
             store.logExternal("[Live-View ERR] Movie: \(error.localizedDescription)")
         }
 
@@ -165,7 +165,7 @@ final class WiFiLiveViewStore {
             }
             status = updated
         } catch {
-            errorMessage = "Wert konnte nicht verstellt werden: \(error.localizedDescription)\nHinweis: Pruefe ob das entsprechende Wahlrad an der X-T4 auf 'A' bzw. 'T'/'C' steht."
+            errorMessage = "Wert konnte nicht verstellt werden: \(error.localizedDescription)\nHinweis: Pruefe, ob das entsprechende Wahlrad an der Kamera auf 'A' bzw. 'T'/'C' steht."
         }
 
         isUpdatingSetting = false

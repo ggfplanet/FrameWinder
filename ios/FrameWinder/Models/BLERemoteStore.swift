@@ -7,7 +7,7 @@ import FrameWinderCore
 /// Zustand fuer die dauerhafte Bluetooth-Fernsteuerung (Tab "Steuerung"):
 /// - Fernausloeser (Einzelbild, Autofokus, Bulb mit Timer)
 /// - Intervallometer / Zeitraffer
-/// - GPS-Geotagging (automatisch auf X-T4-Anfrage & manuell)
+/// - GPS-Geotagging (automatisch auf Kamera-Anfrage & manuell)
 /// - Objektiv- & Kamera-Informationen
 @MainActor
 @Observable
@@ -64,7 +64,7 @@ final class BLERemoteStore {
         guard !isConnecting, !isConnected else { return }
         isConnecting = true
         errorMessage = nil
-        statusBanner = "Verbinde per Bluetooth mit X-T4..."
+        statusBanner = "Verbinde per Bluetooth mit Kamera..."
 
         let ble = CameraBLESession { [weak self] msg in
             Task { @MainActor in self?.appendLog("[BLE] \(msg)") }
@@ -121,7 +121,7 @@ final class BLERemoteStore {
     }
 
     /// Trennt Bluetooth sauber und wartet auf die Bestaetigung von CoreBluetooth,
-    /// damit die X-T4 sofort wieder frei fuer andere Tabs (z. B. WLAN-Wecken) ist.
+    /// damit die Kamera sofort wieder frei fuer andere Tabs (z. B. WLAN-Wecken) ist.
     func disconnectAndWait() async {
         stopIntervalometer()
         bulbTimerTask?.cancel()
@@ -168,7 +168,7 @@ final class BLERemoteStore {
         lensFirmwareStatus = nil
         cameraStatus = nil
         session = nil
-        errorMessage = reason ?? "Bluetooth-Verbindung zur X-T4 wurde getrennt."
+        errorMessage = reason ?? "Bluetooth-Verbindung zur Kamera wurde getrennt."
         appendLog("[BLE] Getrennt: \(reason ?? "Kamera hat Verbindung beendet")")
     }
 
@@ -369,7 +369,7 @@ final class BLERemoteStore {
                 f.string(from: Date())
             )
             if !silent {
-                statusBanner = "GPS-Standort an X-T4 gesendet."
+                statusBanner = "GPS-Standort an Kamera gesendet."
             }
         } catch {
             if !silent {

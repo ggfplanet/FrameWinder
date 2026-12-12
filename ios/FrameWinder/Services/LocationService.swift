@@ -1,7 +1,7 @@
 import Foundation
 import CoreLocation
 
-/// Schlanker CoreLocation-Helfer fuer GPS-Geotagging zur Fujifilm X-T4.
+/// Schlanker CoreLocation-Helfer fuer GPS-Geotagging zur Fujifilm-Kamera.
 @MainActor
 final class LocationService: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()

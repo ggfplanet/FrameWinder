@@ -13,7 +13,7 @@ struct GalleryView: View {
         VStack(spacing: 0) {
             HStack {
                 ConnectionModeBadge(
-                    style: .wifiActive(label: "WLAN · \(store.sessionInfo?.cameraName ?? "X-T4")")
+                    style: .wifiActive(label: "WLAN · \(store.sessionInfo?.cameraName ?? "Kamera")")
                 )
                 Spacer()
                 Text("\(store.filteredPhotos.count) sichtbar / \(store.sessionInfo?.totalObjectCount ?? 0) gesamt")

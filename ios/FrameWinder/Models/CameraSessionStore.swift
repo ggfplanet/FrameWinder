@@ -85,7 +85,7 @@ final class CameraSessionStore {
             ?? ""
         let ssid = defaults.string(forKey: StorageKeys.cameraSSID)
             ?? defaults.string(forKey: LegacyStorageKeys.cameraSSID)
-            ?? "FUJIFILM-X-T4"
+            ?? ""
         let saved = defaults.stringArray(forKey: StorageKeys.importedFilenames)
             ?? defaults.stringArray(forKey: LegacyStorageKeys.importedFilenames)
             ?? []
@@ -105,7 +105,7 @@ final class CameraSessionStore {
             await activeBLERemote?.disconnectAndWait()
             try? await Task.sleep(nanoseconds: 400_000_000)
         }
-        bleStatusMessage = "Suche X-T4 im Kopplungsmodus..."
+        bleStatusMessage = "Suche Kamera im Kopplungsmodus..."
         appendLog("[BLE] Starte Erstkopplung (Kopplungsregistrierung)...")
 
         let ble = CameraBLEManager { [weak self] msg in
@@ -125,7 +125,8 @@ final class CameraSessionStore {
             if !result.ssid.isEmpty {
                 savedSSID = result.ssid
             }
-            bleStatusMessage = "Gekoppelt mit \(result.cameraName) (WLAN: \(savedSSID)). Verlasse das Menue in Liveview."
+            let wifiInfo = savedSSID.isEmpty ? "" : " (WLAN: \(savedSSID))"
+            bleStatusMessage = "Gekoppelt mit \(result.cameraName)\(wifiInfo). Verlasse das Menue in Liveview."
             appendLog("[BLE] Kopplung gespeichert (Token: \(savedTokenHex), SSID: \(savedSSID))")
         } catch {
             errorMessage = error.localizedDescription
@@ -148,7 +149,8 @@ final class CameraSessionStore {
                 if let ssid = try await activeBLERemote.wakeWiFiUsingActiveSession(), !ssid.isEmpty {
                     savedSSID = ssid
                 }
-                bleStatusMessage = "Kamera-WLAN '\(savedSSID)' gestartet und BLE freigegeben! Jetzt im iOS-WLAN verbinden und unten auf 'Mit Kamera verbinden' tippen."
+                let wifiLabel = savedSSID.isEmpty ? "Kamera-WLAN" : "Kamera-WLAN '\(savedSSID)'"
+                bleStatusMessage = "\(wifiLabel) gestartet und BLE freigegeben! Jetzt im iOS-WLAN verbinden und unten auf 'Mit Kamera verbinden' tippen."
                 appendLog("[BLE] WLAN ueber bestehende BLE-Session gestartet (BLE getrennt).")
             } catch {
                 errorMessage = error.localizedDescription
@@ -180,7 +182,8 @@ final class CameraSessionStore {
             if !result.ssid.isEmpty {
                 savedSSID = result.ssid
             }
-            bleStatusMessage = "Kamera-WLAN '\(savedSSID)' gestartet! Jetzt kurz im iOS-WLAN verbinden und unten auf 'Mit Kamera verbinden' tippen."
+            let wifiLabel = savedSSID.isEmpty ? "Kamera-WLAN" : "Kamera-WLAN '\(savedSSID)'"
+            bleStatusMessage = "\(wifiLabel) gestartet! Jetzt kurz im iOS-WLAN verbinden und unten auf 'Mit Kamera verbinden' tippen."
             appendLog("[BLE] \(result.wifiReadyState)")
         } catch {
             errorMessage = error.localizedDescription
@@ -250,10 +253,11 @@ final class CameraSessionStore {
             await loadNextPhotoPage()
         } catch {
             let ipHint: String
+            let targetWiFi = savedSSID.isEmpty ? "dem Kamera-WLAN" : "'\(savedSSID)'"
             if let ip = en0IP, !ip.hasPrefix("192.168.0.") {
-                ipHint = "Dein iPhone ist aktuell noch im falschen WLAN (IP: \(ip) statt 192.168.0.x). Bitte mit '\(savedSSID)' verbinden."
+                ipHint = "Dein iPhone ist aktuell noch im falschen WLAN (IP: \(ip) statt 192.168.0.x). Bitte mit \(targetWiFi) verbinden."
             } else if en0IP == nil {
-                ipHint = "Kein aktives WLAN erkannt. Bitte mit '\(savedSSID)' verbinden."
+                ipHint = "Kein aktives WLAN erkannt. Bitte mit \(targetWiFi) verbinden."
             } else {
                 ipHint = "iPhone-IP ist \(en0IP!), aber Kamera (192.168.0.1:55740) lehnt ab oder iOS-Zugriff 'Lokales Netzwerk' fehlt. Details im Diagnose-Protokoll unten."
             }
@@ -269,7 +273,7 @@ final class CameraSessionStore {
     }
 
     /// Trennt die WLAN-Session sauber und wartet auf CloseSession + Goodbye auf `ptpQueue`,
-    /// damit die X-T4 direkt in den normalen Liveview zurueckkehrt (z. B. vor BLE-Wechsel).
+    /// damit die Kamera direkt in den normalen Liveview zurueckkehrt (z. B. vor BLE-Wechsel).
     func disconnectAndWait() async {
         thumbnailTask?.cancel()
         thumbnailTask = nil

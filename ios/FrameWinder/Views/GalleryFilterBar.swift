@@ -4,7 +4,7 @@ import FrameWinderCore
 /// Kompakte horizontale Filterleiste ueber dem Galerie-Grid:
 /// - Aufnahmedatum (lokal, sofort)
 /// - Import-Status (Alle / Neu / Importiert)
-/// - Kamera-Sterne (XApp-Sternfilter 0xD603 direkt auf der X-T4)
+/// - Kamera-Sterne (XApp-Sternfilter 0xD603 direkt auf der Kamera)
 struct GalleryFilterBar: View {
     let store: CameraSessionStore
 

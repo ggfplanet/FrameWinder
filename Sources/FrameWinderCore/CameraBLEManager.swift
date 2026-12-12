@@ -231,7 +231,7 @@ public final class CameraBLEManager: NSObject, @unchecked Sendable {
 
         // Bei reinem Pairing (--no-trigger) Verbindung kurz offen halten, damit die X-T4 das Geraet speichert
         if !triggerWiFi {
-            log("Halte BLE-Verbindung kurz offen, damit die X-T4 das Kopplungsziel speichert...")
+            log("Halte BLE-Verbindung kurz offen, damit die Kamera das Kopplungsziel speichert...")
             try? await Task.sleep(nanoseconds: 3_000_000_000)
         }
 
@@ -251,7 +251,7 @@ public final class CameraBLEManager: NSObject, @unchecked Sendable {
 
             // Auf X-T4 (FW 02.12) weckt 0x03 0x00 das Kamera-WLAN zuverlaessig auf; 0x04 0x00 als Fallback.
             let triggerPayloads: [(label: String, bytes: [UInt8])] = [
-                ("0x03 0x00 (X-T4 WLAN)", [0x03, 0x00]),
+                ("0x03 0x00 (Kamera-WLAN)", [0x03, 0x00]),
                 ("0x04 0x00 (XApp)", [0x04, 0x00])
             ]
 
@@ -341,7 +341,7 @@ public final class CameraBLEManager: NSObject, @unchecked Sendable {
                         self.fastFindContinuation = nil
                         self.central.stopScan()
                         pending.resume(throwing: CameraError.bleTimeout(
-                            "Keine Fujifilm-Kamera per Bluetooth gefunden. Ist Bluetooth an der X-T4 aktiv (und nicht vom iPhone blockiert)?"
+                            "Keine Fujifilm-Kamera per Bluetooth gefunden. Ist Bluetooth an der Kamera aktiv (und nicht vom iPhone blockiert)?"
                         ))
                     }
                 }
@@ -360,7 +360,7 @@ public final class CameraBLEManager: NSObject, @unchecked Sendable {
                         self.connectContinuation = nil
                         self.central.cancelPeripheralConnection(peripheral)
                         pending.resume(throwing: CameraError.bleTimeout(
-                            "BLE-Verbindungsaufbau zur Kamera hat nicht geantwortet (Timeout \(Int(timeoutSeconds))s). Pruefe an der X-T4 unter 'Kopplungsziel auswaehlen', ob FrameWinderMac aktiv ist."
+                            "BLE-Verbindungsaufbau zur Kamera hat nicht geantwortet (Timeout \(Int(timeoutSeconds))s). Pruefe an der Kamera unter 'Kopplungsziel auswaehlen', ob dieses Geraet aktiv ist."
                         ))
                     }
                 }

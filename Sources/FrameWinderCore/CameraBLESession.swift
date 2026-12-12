@@ -47,7 +47,7 @@ public final class CameraBLESession: NSObject, @unchecked Sendable {
 
     // MARK: - Verbinden & Trennen
 
-    /// Verbindet dauerhaft per BLE mit der X-T4, authentifiziert sich mit dem gespeicherten
+    /// Verbindet dauerhaft per BLE mit der Kamera, authentifiziert sich mit dem gespeicherten
     /// 4-Byte-Token und liest Kamera- & Objektiv-Infos aus.
     public func connect(
         savedTokenHex: String?,
@@ -56,10 +56,10 @@ public final class CameraBLESession: NSObject, @unchecked Sendable {
     ) async throws -> CameraBLEStatus {
         try await waitUntilPoweredOn()
 
-        log("Suche X-T4 per Bluetooth LE (max. \(Int(scanSeconds))s)...")
+        log("Suche Kamera per Bluetooth LE (max. \(Int(scanSeconds))s)...")
         let (peripheral, advertisedToken) = try await findFirstFujiCamera(timeoutSeconds: scanSeconds)
 
-        log("Verbinde dauerhaft mit '\(peripheral.name ?? "X-T4")'...")
+        log("Verbinde dauerhaft mit '\(peripheral.name ?? "Kamera")'...")
         let connected = try await connectPeripheral(peripheral, timeoutSeconds: 10.0)
 
         let services = try await discoverServices(on: connected)
@@ -99,7 +99,7 @@ public final class CameraBLESession: NSObject, @unchecked Sendable {
         }
 
         // Kamera-, Objektiv- & WLAN-Infos auslesen
-        let camName = await readString(CameraBLEUUIDs.deviceNameChar, on: connected) ?? peripheral.name ?? "X-T4"
+        let camName = await readString(CameraBLEUUIDs.deviceNameChar, on: connected) ?? peripheral.name ?? "Fujifilm-Kamera"
         let fwVer = await readString(CameraBLEUUIDs.firmwareRevChar, on: connected)
         let lensName = await readString(CameraBLEUUIDs.lensNameChar, on: connected)
         let lensFw = await readString(CameraBLEUUIDs.lensFirmwareChar, on: connected)
@@ -143,7 +143,7 @@ public final class CameraBLESession: NSObject, @unchecked Sendable {
     }
 
     /// Trennt BLE sauber und wartet auf `didDisconnectPeripheral`, damit iOS das HCI-Disconnect
-    /// sofort an die X-T4 sendet (verhindert haengende BLE-Sessions beim Tab-Wechsel).
+    /// sofort an die Kamera sendet (verhindert haengende BLE-Sessions beim Tab-Wechsel).
     public func disconnectAndWait(timeoutSeconds: Double = 2.0) async {
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
             queue.async {
@@ -397,7 +397,7 @@ public final class CameraBLESession: NSObject, @unchecked Sendable {
                     if let pending = self.connectContinuation {
                         self.connectContinuation = nil
                         self.central.cancelPeripheralConnection(peripheral)
-                        pending.resume(throwing: CameraError.bleTimeout("Bluetooth-Verbindungsaufbau zur X-T4 abgelaufen."))
+                        pending.resume(throwing: CameraError.bleTimeout("Bluetooth-Verbindungsaufbau zur Kamera abgelaufen."))
                     }
                 }
             }
@@ -480,7 +480,7 @@ public final class CameraBLESession: NSObject, @unchecked Sendable {
         bytes.append(UInt8(now.minute ?? 0))
         bytes.append(UInt8(now.second ?? 0))
         peripheral.writeValue(bytes, for: timeChar, type: .withResponse)
-        log("Uhrzeit automatisch mit X-T4 synchronisiert.")
+        log("Uhrzeit automatisch mit Kamera synchronisiert.")
         onTimeSynced?()
     }
 }
