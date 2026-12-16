@@ -289,11 +289,8 @@ final class CameraSessionStore {
         transferState = nil
 
         if let clientToClose {
-            await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-                ptpQueue.async {
-                    clientToClose.disconnect()
-                    cont.resume()
-                }
+            try? await runOnPTPQueue {
+                clientToClose.disconnect()
             }
             appendLog("[Wi-Fi] Verbindung sauber getrennt.")
         }
@@ -478,12 +475,12 @@ final class CameraSessionStore {
             transferState?.totalBytes = 0
 
             do {
-                let result = try await runOnPTPQueue {
+                let result = try await runOnPTPQueue { [weak self] in
                     try client.downloadPhoto(
                         handle: photo.handle,
                         toDirectory: tempDir,
                         compressForSmartphone: false // Immer volle Original-Aufloesung (6240x4160)
-                    ) { [weak self] received, total in
+                    ) { received, total in
                         Task { @MainActor in
                             self?.transferState?.bytesReceived = received
                             self?.transferState?.totalBytes = total

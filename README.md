@@ -33,7 +33,7 @@
   &nbsp;
   <img src="docs/screenshots/tab-liveview.png" width="31%" alt="Live-View Tab – Viewfinder & Exposure Control" />
   &nbsp;
-  <img src="docs/screenshots/tab-bluetooth.png" width="31%" alt="Bluetooth Tab – Shutter Remote, Firmware Check & Geotagging" />
+  <img src="docs/screenshots/tab-bluetooth.png" width="31%" alt="Remote Tab – Shutter Remote, Firmware Check & Geotagging" />
 </p>
 
 FrameWinder intentionally separates **low-power Bluetooth features** from **high-bandwidth Wi-Fi features** across three dedicated tabs:
@@ -42,13 +42,13 @@ FrameWinder intentionally separates **low-power Bluetooth features** from **high
 | --- | --- | --- |
 | **Photos** | **Wi-Fi (PTP/IP)** | SD card slot switching (Slot 1 / 2), full-screen pinch-to-zoom preview, filters by **capture date**, **import status** (*All / New / Imported*), and **camera star ratings** (XApp filter), plus lossless original JPEG import (e.g., 6240 × 4160 with EXIF) straight into Apple Photos |
 | **Live-View** | **Wi-Fi (PTP/IP)** | Real-time MJPEG viewfinder stream, still capture, movie recording (start/stop), live telemetry (aperture, shutter speed, ISO, EV, remaining shots), step-by-step exposure control, and ISO & film simulation pickers |
-| **Bluetooth** | **BLE only (no Wi-Fi)** | Instant-ready remote shutter (single shot, autofocus, Bulb with live timer), intervalometer / time-lapse, automatic & manual GPS geotagging (coordinates & altitude in EXIF), automatic clock sync, and camera/lens info including a live firmware check against official Fujifilm updates |
+| **Remote** | **BLE only (no Wi-Fi)** | Instant-ready remote shutter (single shot, autofocus, Bulb with live timer), intervalometer / time-lapse, automatic & manual GPS geotagging (coordinates & altitude in EXIF), automatic clock sync, and camera/lens info including a live firmware check against official Fujifilm updates |
 
 ### Automatic Bluetooth ↔ Wi-Fi Handoff
 
 Because Fujifilm bodies only permit one active wireless session at a time (either Bluetooth **or** camera Wi-Fi), FrameWinder coordinates transitions automatically:
-- **Bluetooth → Wi-Fi:** If the `Bluetooth` tab is connected, tapping *Wake Wi-Fi via BLE* triggers the camera's hotspot over the existing BLE session and cleanly disconnects Bluetooth afterward.
-- **Wi-Fi → Bluetooth:** Switching to Bluetooth cleanly exits Live-View, sends a proper PTP/IP `CloseSession`, and reconnects over BLE after the camera restores Bluetooth advertising.
+- **Bluetooth → Wi-Fi:** If the `Remote` tab is connected, tapping *Wake Wi-Fi via BLE* triggers the camera's hotspot over the existing BLE session and cleanly disconnects Bluetooth afterward.
+- **Wi-Fi → Bluetooth:** Switching to the `Remote` tab cleanly exits Live-View, sends a proper PTP/IP `CloseSession`, and reconnects over BLE after the camera restores Bluetooth advertising.
 - **Photos ↔ Live-View:** Both tabs share a single open `CameraWiFiClient` session so the camera keeps its Wi-Fi hotspot alive while switching views.
 
 ---
@@ -119,7 +119,7 @@ Then run the refresh script from Finder or Terminal whenever you need to re-sign
 1. **One-time BLE pairing:**  
    On the camera, open **Setup → Connection Setting → Bluetooth/Smartphone Setting → Pairing Registration**, then tap **Koppeln** (*Pair*) in the **Photos** tab. Exit the pairing menu back to normal shooting view once paired.
 2. **Instant Bluetooth remote (no Wi-Fi needed):**  
-   Power on the camera → open the **Bluetooth** tab → tap **Per Bluetooth verbinden**.
+   Power on the camera → open the **Remote** tab → tap **Per Bluetooth verbinden**.
 3. **Photo transfer & Live-View (Wi-Fi):**  
    Power on the camera → tap **WLAN per BLE wecken** → join the camera's Wi-Fi hotspot (`FUJIFILM-...`) in iOS Settings → tap **Mit Kamera verbinden**.
 
@@ -187,7 +187,7 @@ swift run framewinder-cli download --count 2 --thumb --out ./downloads
 ### Layered Architecture
 
 ```text
-SwiftUI Views (Photos / Live-View / Bluetooth)
+SwiftUI Views (Photos / Live-View / Remote)
    ↓
 @Observable Stores (CameraSessionStore, WiFiLiveViewStore, BLERemoteStore)
    ↓
@@ -229,7 +229,7 @@ vendor/libfuji (Trimmed CLibFuji + CLibPict protocol primitives)
 - **"Untrusted Developer" on iPhone after install:** Open **Settings → General → VPN & Device Management** on your iPhone and trust your Apple ID certificate. If 7 days have passed on a free Apple account, re-run `./refresh-iphone.command` or build again from Xcode.
 - **BLE pairing times out:** Make sure the camera is inside **Pairing Registration** for first-time pairing, and close any previously paired target entry on the camera if slots are full.
 - **Wi-Fi connection fails while connected to camera hotspot:** Disable VPNs on the iPhone if active. FrameWinder automatically binds sockets via `IP_BOUND_IF` when needed so iOS does not route `192.168.0.1` over cellular data.
-- **Bluetooth tab shows "Wi-Fi active" warning:** Fujifilm cameras disable BLE while Wi-Fi is running. Use the button in the Bluetooth tab to cleanly tear down Wi-Fi and switch back to BLE.
+- **Remote tab shows "Wi-Fi active" warning:** Fujifilm cameras disable BLE while Wi-Fi is running. Use the button in the Remote tab to cleanly tear down Wi-Fi and switch back to BLE.
 - **Live-View exposure controls don't respond:** Verify your camera's physical aperture, shutter speed, and ISO dials are set to `A` / `T` / `C`.
 
 ---

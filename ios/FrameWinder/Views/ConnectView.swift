@@ -70,7 +70,7 @@ struct ConnectView: View {
             Text(
                 isUnpaired
                 ? "Kopple deine Fujifilm-Kamera einmalig per Bluetooth – danach starten Foto-Transfer, Live-View und Fernauslöser sofort."
-                : "Original-JPEGs in voller Auflösung & Live-View über Kamera-WLAN für kompatible Fujifilm-Kameras. Für schnelles Auslösen & GPS reicht der Tab „Bluetooth“ ohne WLAN."
+                : "Original-JPEGs in voller Auflösung & Live-View über Kamera-WLAN für kompatible Fujifilm-Kameras. Für schnelles Auslösen & GPS reicht der Tab „Remote“ ohne WLAN."
             )
             .font(.subheadline)
             .foregroundStyle(.secondary)

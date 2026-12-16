@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Hauptnavigation mit klarer 3-Tab-Trennung zwischen WLAN-Funktionen und schneller Bluetooth-Steuerung:
-/// 1) Fotos (WLAN)   2) Live-View (WLAN)   3) Bluetooth (nur Bluetooth, ohne WLAN)
+/// 1) Fotos (WLAN)   2) Live-View (WLAN)   3) Remote (nur Bluetooth, ohne WLAN)
 enum AppTab: Hashable {
     case photos
     case liveView
@@ -48,7 +48,7 @@ struct ContentView: View {
                 liveView: liveView
             )
             .tabItem {
-                Label("Bluetooth", systemImage: "dot.radiowaves.left.and.right")
+                Label("Remote", systemImage: "dot.radiowaves.left.and.right")
             }
             .tag(AppTab.bleRemote)
         }

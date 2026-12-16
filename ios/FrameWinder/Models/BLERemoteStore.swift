@@ -4,7 +4,7 @@ import CoreLocation
 import UIKit
 import FrameWinderCore
 
-/// Zustand fuer die dauerhafte Bluetooth-Fernsteuerung (Tab "Steuerung"):
+/// Zustand fuer die dauerhafte Bluetooth-Fernsteuerung (Tab "Remote"):
 /// - Fernausloeser (Einzelbild, Autofokus, Bulb mit Timer)
 /// - Intervallometer / Zeitraffer
 /// - GPS-Geotagging (automatisch auf Kamera-Anfrage & manuell)

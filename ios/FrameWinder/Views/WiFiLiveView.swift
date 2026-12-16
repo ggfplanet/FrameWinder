@@ -3,7 +3,7 @@ import UIKit
 import FrameWinderCore
 
 /// Tab 2: WLAN-Live-View, Foto/Video-Aufnahme & Belichtungssteuerung.
-/// Bewusst komplett getrennt vom Bluetooth-Tab, damit immer klar ist,
+/// Bewusst komplett getrennt vom Remote-Tab (Bluetooth), damit immer klar ist,
 /// wann Kamera-WLAN nötig ist und wann schnelles Bluetooth reicht.
 struct WiFiLiveView: View {
     let store: CameraSessionStore
@@ -146,7 +146,7 @@ struct WiFiLiveView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Nur schnell auslösen oder GPS senden?")
                             .font(.subheadline.weight(.semibold))
-                        Text("Dafür brauchst du kein WLAN – nutze einfach den Tab „Bluetooth“ rechts. Das spart Akku und klappt sofort.")
+                        Text("Dafür brauchst du kein WLAN – nutze einfach den Tab „Remote“ rechts. Das spart Akku und klappt sofort.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

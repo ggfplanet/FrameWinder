@@ -1,7 +1,7 @@
 import SwiftUI
 import FrameWinderCore
 
-/// Tab 3: Bluetooth-Fernsteuerung für kompatible Fujifilm-Kameras (ohne WLAN-Verbrauch):
+/// Tab 3 (Remote): Bluetooth-Fernsteuerung für kompatible Fujifilm-Kameras (ohne WLAN-Verbrauch):
 /// Fernauslöser, Bulb, Intervallometer, GPS-Geotagging & Objektiv-/Kamera-Info.
 struct BLERemoteView: View {
     let remote: BLERemoteStore
@@ -70,7 +70,7 @@ struct BLERemoteView: View {
                 .padding()
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Bluetooth")
+            .navigationTitle("Remote")
             .navigationBarTitleDisplayMode(.large)
         }
     }
